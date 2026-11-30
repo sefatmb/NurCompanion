@@ -1,0 +1,12 @@
+THINGS TO ADD OR IMPROVE
+-A proper app name and logo.
+-Better grammar options in Quran screen.
+-Alternate quran reading screen feature where only arabic text it shown.
+-Settings Feature.
+-Faster splash screen.
+-Interactable location button on home and prayer time.
+
+OPTIONAL ADDITIONS
+-Hadiths.
+-Accounts system.
+-Server to use jamaat times from the web.

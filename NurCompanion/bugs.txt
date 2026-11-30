@@ -1,0 +1,2 @@
+BUGS TO FIX
+-Arabic fonts are buggy and only the default one works.

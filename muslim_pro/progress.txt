@@ -1,0 +1,5 @@
+For 08/11/26 (Week 3.5)
+-New home UI
+-Hijri Calendar
+-99 Names of Allah
+-Font Selection options
