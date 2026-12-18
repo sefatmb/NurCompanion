@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../widgets/arabic_text.dart';
 import '../widgets/arabic_font_picker.dart';
+import 'collection_guide_screen.dart' show collectionsGuidelineFooter;
 
 // Same palette as the other screens
 const Color _teal = Color(0xFF336B79);
@@ -13,6 +14,21 @@ const TextStyle _cardTitleStyle = TextStyle(
   fontSize: 18,
   fontWeight: FontWeight.w700,
   color: _textDark,
+  fontFamily: 'Inter',
+);
+
+const TextStyle _rowSubtitleStyle = TextStyle(
+  fontSize: 13.5,
+  fontWeight: FontWeight.w600,
+  color: Color(0xFF6B6B6B),
+  height: 1.35,
+  fontFamily: 'Inter',
+);
+
+const TextStyle _groupHeadingStyle = TextStyle(
+  fontSize: 16,
+  fontWeight: FontWeight.bold,
+  color: _teal,
   fontFamily: 'Inter',
 );
 
@@ -55,6 +71,8 @@ class _AppIcon {
 const _AppIcon _backIcon =
     _AppIcon(Icons.arrow_back, svg: 'assets/icons/back.svg');
 const _AppIcon _fontIcon = _AppIcon(Icons.text_fields, svg: 'assets/icons/font.svg');
+const _AppIcon _arrowIcon =
+    _AppIcon(Icons.arrow_forward, svg: 'assets/icons/front.svg');
 
 /// Draws the svg if the icon has one, otherwise the Material fallback.
 Widget _iconWidget(_AppIcon icon, {required double size, required Color color}) {
@@ -115,6 +133,7 @@ BoxDecoration _cardDecoration(double radius) {
 
 class HajjGuideTopic {
   final String title;
+  final String subtitle; // one line under the title on the list screen
   final String imageUrl;
   final IconData fallbackIcon;
   final List<Color> bannerGradient;
@@ -123,6 +142,7 @@ class HajjGuideTopic {
 
   const HajjGuideTopic({
     required this.title,
+    this.subtitle = '',
     required this.imageUrl,
     required this.fallbackIcon,
     required this.bannerGradient,
@@ -166,6 +186,7 @@ class HajjUmrahScreen extends StatelessWidget {
     // ---------------------------------------------------------
     HajjGuideTopic(
       title: 'Introduction',
+      subtitle: 'Meaning, types and differences',
       imageUrl: 'assets/images/hajj_01.jpg',
       fallbackIcon: Icons.mosque,
       bannerGradient: [Color(0xFF1D2B3A), Color(0xFF0F171E)],
@@ -240,7 +261,8 @@ class HajjUmrahScreen extends StatelessWidget {
     // ---------------------------------------------------------
     HajjGuideTopic(
       title: 'Basic Umrah Guide',
-      imageUrl: 'assets/images/hajj_02.avif',
+      subtitle: "4 steps, from Ihram to Tawaf and Sa'i",
+      imageUrl: 'assets/images/hajj_02.jpg',
       fallbackIcon: Icons.explore,
       bannerGradient: [Color(0xFF2C3E50), Color(0xFF1A252F)],
       sections: [
@@ -329,7 +351,7 @@ class HajjUmrahScreen extends StatelessWidget {
               'Ascend upon Mount Safaa, face the Qiblah, raise your hands and recite 3 times :',
               arabicText: 'الله أكبر، الله أكبر، الله أكبر',
               translationText:
-              '(Allaah is the Greatest, Allaah is the Greatest, Allaah is the Greatest.)',
+              '(Allah is the Greatest, Allah is the Greatest, Allah is the Greatest.)',
             ),
             HajjBulletItem(
               title: 'Then recite :',
@@ -372,6 +394,7 @@ class HajjUmrahScreen extends StatelessWidget {
     // ---------------------------------------------------------
     HajjGuideTopic(
       title: 'Basic Hajj Guide',
+      subtitle: '11 steps, from Ihram to the farewell Tawaf',
       imageUrl: 'assets/images/hajj_03.jpg',
       fallbackIcon: Icons.account_balance,
       bannerGradient: [Color(0xFF1B3B2B), Color(0xFF0D1F16)],
@@ -463,7 +486,7 @@ class HajjUmrahScreen extends StatelessWidget {
               'Ascend upon Mount Safaa, face the Qiblah, raise your hands and recite 3 times :',
               arabicText: 'الله أكبر، الله أكبر، الله أكبر',
               translationText:
-              '(Allaah is the Greatest, Allaah is the Greatest, Allaah is the Greatest.)',
+              '(Allah is the Greatest, Allah is the Greatest, Allah is the Greatest.)',
             ),
             HajjBulletItem(
               title: 'Then recite :',
@@ -609,7 +632,8 @@ class HajjUmrahScreen extends StatelessWidget {
     // ---------------------------------------------------------
     HajjGuideTopic(
       title: 'How to Wear Ihram',
-      imageUrl: 'assets/images/hajj_04.avif',
+      subtitle: 'For men and women',
+      imageUrl: 'assets/images/hajj_04.jpg',
       fallbackIcon: Icons.checkroom,
       bannerGradient: [Color(0xFF34495E), Color(0xFF1C2833)],
       sections: [
@@ -671,7 +695,8 @@ class HajjUmrahScreen extends StatelessWidget {
     // ---------------------------------------------------------
     HajjGuideTopic(
       title: 'Recommended Items',
-      imageUrl: 'assets/images/hajj_05.avif',
+      subtitle: '10 things to pack for the journey',
+      imageUrl: 'assets/images/hajj_05.jpg',
       fallbackIcon: Icons.backpack,
       bannerGradient: [Color(0xFF3E2723), Color(0xFF1B0F0D)],
       introText:
@@ -735,8 +760,164 @@ class HajjUmrahScreen extends StatelessWidget {
     ),
   ];
 
-    @override
+  void _openTopic(BuildContext context, HajjGuideTopic topic) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => HajjUmrahDetailScreen(topic: topic)),
+    );
+  }
+
+  /// The topic photo, or its gradient + icon if the image can't load.
+  /// [cacheWidth] decodes the photo at the size it is shown (faster, less memory).
+  Widget _topicImage(HajjGuideTopic topic, {int? cacheWidth, double iconSize = 40}) {
+    return Image.asset(
+      topic.imageUrl,
+      fit: BoxFit.cover,
+      cacheWidth: cacheWidth,
+      errorBuilder: (_, _, _) => Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: topic.bannerGradient,
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child: Center(
+          child: Icon(topic.fallbackIcon, size: iconSize, color: Colors.white24),
+        ),
+      ),
+    );
+  }
+
+  /// Big card at the top: photo with the title written over it.
+  Widget _featuredCard(BuildContext context, HajjGuideTopic topic) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    return Container(
+      decoration: _cardDecoration(24),
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => _openTopic(context, topic),
+          child: SizedBox(
+            height: 180,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                _topicImage(topic, cacheWidth: (700 * dpr).round(), iconSize: 64),
+                // dark fade at the bottom so the white text is readable
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: [0.35, 1.0],
+                      colors: [Colors.transparent, Color(0xCC000000)],
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 18,
+                  right: 18,
+                  bottom: 16,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              topic.title,
+                              style: _cardTitleStyle.copyWith(
+                                color: Colors.white,
+                                fontSize: 22,
+                              ),
+                            ),
+                            if (topic.subtitle.isNotEmpty) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                topic.subtitle,
+                                style: _rowSubtitleStyle.copyWith(
+                                  color: Colors.white.withValues(alpha: 0.9),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      _iconWidget(_arrowIcon, size: 24, color: Colors.white),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Compact row: square thumbnail, title and one-line description, arrow.
+  Widget _topicRow(BuildContext context, HajjGuideTopic topic) {
+    const double thumb = 84;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: _cardDecoration(20),
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => _openTopic(context, topic),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: SizedBox(
+                    width: thumb,
+                    height: thumb,
+                    child: _topicImage(topic, cacheWidth: (thumb * 2 * dpr).round()),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(topic.title, style: _cardTitleStyle.copyWith(fontSize: 17)),
+                      if (topic.subtitle.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(topic.subtitle, style: _rowSubtitleStyle),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                _iconWidget(_arrowIcon, size: 22, color: _teal),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _groupHeading(String text) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 24, 8, 12),
+      child: Text(text, style: _groupHeadingStyle),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    // _topics order: introduction, umrah, hajj, ihram, items
     return Scaffold(
       backgroundColor: _cream,
       appBar: _appBar(context, 'Hajj and Umrah'),
@@ -744,72 +925,19 @@ class HajjUmrahScreen extends StatelessWidget {
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 700),
-          child: ListView.separated(
+          child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
-            itemCount: _topics.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 18),
-            itemBuilder: (context, index) {
-              final topic = _topics[index];
-              return Container(
-                decoration: _cardDecoration(24),
-                child: Material(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => HajjUmrahDetailScreen(topic: topic),
-                        ),
-                      );
-                    },
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // image banner
-                        SizedBox(
-                          height: 175,
-                          child: Image.asset(
-                            topic.imageUrl,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => Container(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: topic.bannerGradient,
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                ),
-                              ),
-                              child: Center(
-                                child: Icon(
-                                  topic.fallbackIcon,
-                                  size: 64,
-                                  color: Colors.white24,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        // title
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 16,
-                          ),
-                          child: Text(
-                            topic.title,
-                            textAlign: TextAlign.center,
-                            style: _cardTitleStyle,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              );
-            },
+            children: [
+              _featuredCard(context, _topics[0]),
+              _groupHeading('Step-by-step guides'),
+              _topicRow(context, _topics[1]),
+              _topicRow(context, _topics[2]),
+              _groupHeading('Getting ready'),
+              _topicRow(context, _topics[3]),
+              _topicRow(context, _topics[4]),
+              const SizedBox(height: 12),
+              collectionsGuidelineFooter(),
+            ],
           ),
         ),
       ),
@@ -1000,6 +1128,8 @@ class HajjUmrahDetailScreen extends StatelessWidget {
                   ],
                   const SizedBox(height: 8),
                 ],
+                const SizedBox(height: 16),
+                collectionsGuidelineFooter(),
               ],
             ),
           ),

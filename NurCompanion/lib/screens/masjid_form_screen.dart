@@ -162,6 +162,28 @@ class _MasjidFormScreenState extends State<MasjidFormScreen> {
 
     setState(() => _saving = true);
 
+    final newTimes = <String?>[
+      Masjid.encode(_times['Fajr']!),
+      Masjid.encode(_times['Dhuhr']!),
+      Masjid.encode(_times['Asr']!),
+      Masjid.encode(_times['Maghrib']!),
+      Masjid.encode(_times['Isha']!),
+      _jumuah == null ? null : Masjid.encode(_jumuah!),
+    ];
+
+    // Times the user changed here are theirs; untouched estimated times stay
+    // estimated (and keep updating every day).
+    String? offsets;
+    final old = widget.masjid;
+    if (old != null && old.isEstimated) {
+      var marked = old;
+      for (var i = 0; i < newTimes.length; i++) {
+        final t = newTimes[i];
+        if (t != null && t != old.timeForSlot(i)) marked = marked.withUserTime(i, t);
+      }
+      offsets = marked.estimatedOffsets;
+    }
+
     final masjid = Masjid(
       id: widget.masjid?.id,
       name: _nameController.text.trim(),
@@ -172,6 +194,11 @@ class _MasjidFormScreenState extends State<MasjidFormScreen> {
       maghrib: Masjid.encode(_times['Maghrib']!),
       isha: Masjid.encode(_times['Isha']!),
       jumuah: _jumuah == null ? null : Masjid.encode(_jumuah!),
+      // Keep where it is on the map.
+      latitude: widget.masjid?.latitude,
+      longitude: widget.masjid?.longitude,
+      mapsUrl: widget.masjid?.mapsUrl,
+      estimatedOffsets: offsets,
     );
 
     int savedId;

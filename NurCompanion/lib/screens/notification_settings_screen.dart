@@ -403,7 +403,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
             fontSize: 12,
             fontFamily: 'Inter',
             fontWeight: onCount == 0 ? FontWeight.normal : FontWeight.w600,
-            color: onCount == 0 ? Colors.grey[600] : _teal,
+            color: onCount == 0 ? const Color(0xFF7A7A7A) : _teal,
           ),
         ),
         children: [
@@ -415,7 +415,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                 child: Text(
                   note,
                   style: TextStyle(
-                    color: Colors.grey[700],
+                    color: const Color(0xFF6B6B6B),
                     fontSize: 13,
                     fontFamily: 'Inter',
                   ),
@@ -505,7 +505,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                               ? Icons.radio_button_checked
                               : Icons.radio_button_off,
                           color:
-                              m.id == _alarmMasjid?.id ? _teal : Colors.grey,
+                              m.id == _alarmMasjid?.id ? _teal : const Color(0xFF7A7A7A),
                         ),
                         title: Text(m.name, style: _masjidNameStyle),
                         subtitle: Text(m.address, style: _masjidSubStyle),
@@ -664,7 +664,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
               note,
               style: _theme.textTheme.bodySmall?.copyWith(
                     color:
-                        disabled ? Colors.orange.shade900 : Colors.grey[700],
+                        disabled ? Colors.orange.shade900 : const Color(0xFF6B6B6B),
                     fontWeight: disabled ? FontWeight.w600 : null,
                   ),
             ),
