@@ -105,7 +105,16 @@ AppBar _buildAppBar(
 class ReaderScreen extends StatefulWidget {
   final Surah surah;
   final int? initialAyah;
-  const ReaderScreen({super.key, required this.surah, this.initialAyah});
+
+  /// false when opened just to show one ayah (e.g. Ayah of the Day), so it
+  /// doesn't replace the "Continue reading" position.
+  final bool rememberPosition;
+  const ReaderScreen({
+    super.key,
+    required this.surah,
+    this.initialAyah,
+    this.rememberPosition = true,
+  });
 
   @override
   State<ReaderScreen> createState() => _ReaderScreenState();
@@ -166,6 +175,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
           surah: s,
           current: _current,
           initialAyah: s.number == widget.surah.number ? _initialAyah : null,
+          rememberPosition: widget.rememberPosition,
         );
       },
     );
@@ -177,11 +187,13 @@ class SurahReaderPage extends StatefulWidget {
   final Surah surah;
   final int? initialAyah; // jump to this ayah on open
   final ValueNotifier<int> current; // surah number the swiper is showing
+  final bool rememberPosition; // save for "Continue reading"
   const SurahReaderPage({
     super.key,
     required this.surah,
     required this.current,
     this.initialAyah,
+    this.rememberPosition = true,
   });
 
   @override
@@ -206,6 +218,7 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
   bool _inBismillah = false; // true while the bismillah audio is playing
   int? _playingAyah; // ayah number currently loaded in the player
   int _topIndex = 0;
+  Timer? _saveTimer; // waits for scrolling to settle before saving
 
   static const String _bismillah = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ';
 
@@ -246,6 +259,23 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
         _topIndex = widget.initialAyah! - 1 + _headerCount;
       }
     });
+    _saveLastRead(); // opening a surah counts as reading it
+  }
+
+  bool get _isCurrent => widget.current.value == widget.surah.number;
+
+  /// Remembers the top ayah on screen for "Continue reading".
+  /// Only the surah currently shown by the swiper is saved.
+  void _saveLastRead() {
+    _saveTimer?.cancel();
+    if (!widget.rememberPosition || _ayahs.isEmpty || !_isCurrent) return;
+    final index = (_topIndex - _headerCount).clamp(0, _ayahs.length - 1);
+    QuranDatabase.instance.saveLastRead(widget.surah.number, index + 1);
+  }
+
+  void _scheduleSave() {
+    _saveTimer?.cancel();
+    _saveTimer = Timer(const Duration(milliseconds: 600), _saveLastRead);
   }
 
   Future<void> _checkDownloaded() async {
@@ -268,6 +298,7 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
     final visible = positions.where((p) => p.itemTrailingEdge > 0);
     if (visible.isEmpty) return;
     _topIndex = visible.map((p) => p.index).reduce((a, b) => a < b ? a : b);
+    _scheduleSave();
   }
 
   // New reciter: stop playing and re-check what is downloaded for them.
@@ -277,10 +308,12 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
   }
 
   // Stop the audio as soon as the user swipes to another surah.
+  // Swiped onto this surah: it becomes the one to continue.
   void _onCurrentChanged() {
     if (widget.current.value != widget.surah.number && _playingAyah != null) {
       _stopPlayback();
     }
+    if (_isCurrent) _scheduleSave();
   }
 
   @override
@@ -292,10 +325,7 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
     _stateSub?.cancel();
     _playingSub?.cancel();
     _player.dispose(); // also stops playback when leaving the screen
-    if (_ayahs.isNotEmpty && widget.current.value == widget.surah.number) {
-      final index = (_topIndex - _headerCount).clamp(0, _ayahs.length - 1);
-      QuranDatabase.instance.saveLastRead(widget.surah.number, index + 1);
-    }
+    _saveLastRead(); // final position (also cancels a pending save)
     super.dispose();
   }
 
