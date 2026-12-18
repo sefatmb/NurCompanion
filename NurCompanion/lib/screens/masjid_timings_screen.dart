@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../db/masjid_queries.dart';
 import '../models/masjid_model.dart';
 import 'masjid_form_screen.dart';
@@ -7,6 +8,7 @@ import '../notifications/alert_scheduler.dart';
 import 'notification_settings_screen.dart';
 import '../notifications/alert_type_settings.dart';
 import '../db/masjid_recents.dart';
+import '../widgets/app_time_picker.dart';
 
 // Same palette as the other screens
 const Color _teal = Color(0xFF336B79);
@@ -43,6 +45,8 @@ const _AppIcon _addIcon = _AppIcon(Icons.add, svg: 'assets/icons/add.svg');
 const _AppIcon _editIcon = _AppIcon(Icons.edit_outlined, svg: 'assets/icons/edit.svg');
 const _AppIcon _deleteIcon = _AppIcon(Icons.delete_outline, svg: 'assets/icons/trash.svg');
 const _AppIcon _jumuahIcon = _AppIcon(Icons.event, svg: 'assets/icons/calendar.svg');
+const _AppIcon _mapIcon = _AppIcon(Icons.location_on_outlined, svg: 'assets/icons/location.svg');
+const _AppIcon _infoIcon = _AppIcon(Icons.info_outline, svg: 'assets/icons/info.svg');
 
 /// Draws the svg if the icon has one, otherwise the Material fallback.
 Widget _iconWidget(_AppIcon icon, {required double size, required Color color}) {
@@ -536,6 +540,34 @@ class _MasjidTimingsScreenState extends State<MasjidTimingsScreen> {
                           fontFamily: 'Inter',
                         ),
                       ),
+                      if (selected.mapsUrl != null) ...[
+                        const SizedBox(height: 6),
+                        InkWell(
+                          borderRadius: BorderRadius.circular(8),
+                          onTap: () => _openMap(selected.mapsUrl!),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 2),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                _iconWidget(_mapIcon, size: 16, color: _teal),
+                                const SizedBox(width: 4),
+                                const Text(
+                                  'Open in Google Maps',
+                                  style: TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: _teal,
+                                    decoration: TextDecoration.underline,
+                                    decorationColor: _teal,
+                                    fontFamily: 'Inter',
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -559,12 +591,22 @@ class _MasjidTimingsScreenState extends State<MasjidTimingsScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               children: [
-                for (final e in selected.dailyJamaat)
-                  _buildPrayerCard(e.key, e.value),
-                if (selected.jumuah != null) ...[
-                  const SizedBox(height: 8),
-                  _buildJumuahCard(selected.jumuah!),
-                ],
+                if (selected.isEstimated) _buildEstimatedNotice(),
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(6, 0, 6, 10),
+                  child: Text(
+                    'Tap a time to change it.',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF7A7A7A),
+                      fontFamily: 'Inter',
+                    ),
+                  ),
+                ),
+                for (var i = 0; i < 5; i++) _buildPrayerCard(selected, i),
+                const SizedBox(height: 8),
+                _buildJumuahCard(selected),
               ],
             ),
           ),
@@ -572,43 +614,44 @@ class _MasjidTimingsScreenState extends State<MasjidTimingsScreen> {
     );
   }
 
-  Widget _buildPrayerCard(String prayerName, String time24) {
-    final time = Masjid.decode(time24).format(context);
+  /// Opens the masjid in Google Maps (app if installed, else the browser).
+  Future<void> _openMap(String url) async {
+    final messenger = ScaffoldMessenger.of(context);
+    var opened = false;
+    try {
+      opened = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    } catch (_) {}
+    if (!opened) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text("Couldn't open Google Maps")),
+      );
+    }
+  }
 
+  /// Shown above the times while they are estimates, not the masjid's own.
+  Widget _buildEstimatedNotice() {
     return _card(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      color: const Color(0xFFFFF6E5),
+      border: Border.all(color: const Color(0xFFE8C77E)),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            prayerName,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: _textDark,
-              fontFamily: 'Inter',
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: _teal.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  'Jamaat: ',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: _teal,
-                    fontWeight: FontWeight.w600,
-                    fontFamily: 'Inter',
-                  ),
-                ),
-                Text(time, style: _timeStyle),
-              ],
+          _iconWidget(_infoIcon, size: 20, color: _brown),
+          const SizedBox(width: 10),
+          const Expanded(
+            child: Text(
+              'Times marked Estimated are not the masjid\'s own: daily '
+              'times are set a few minutes after today\'s calculated prayer '
+              'times, and Jumu\'ah uses a common Dhaka time. Please confirm '
+              'with the masjid, then tap a time to set the real one.',
+              style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF5A4A2A),
+                height: 1.4,
+                fontFamily: 'Inter',
+              ),
             ),
           ),
         ],
@@ -616,66 +659,178 @@ class _MasjidTimingsScreenState extends State<MasjidTimingsScreen> {
     );
   }
 
-  Widget _buildJumuahCard(String time24) {
-    final time = Masjid.decode(time24).format(context);
+  /// Change one jamaat time straight from the list (no need for the form).
+  Future<void> _editTime(Masjid m, int slot) async {
+    final name = Masjid.slots[slot];
+    final current = m.timeForSlot(slot);
+    final picked = await showAppTimePicker(
+      context: context,
+      initialTime: current != null
+          ? Masjid.decode(current)
+          : const TimeOfDay(hour: 13, minute: 30),
+      helpText: slot == 5
+          ? "Jumu'ah jamaat time (Friday)"
+          : 'Jamaat time for $name',
+    );
+    if (picked == null || !mounted) return;
 
-    return _card(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    await MasjidQueries.updateMasjid(m.withUserTime(slot, Masjid.encode(picked)));
+    if (!mounted) return;
+    final label = picked.format(context);
+    await _loadData(selectId: m.id); // also reschedules the alarms
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('$name jamaat set to $label')),
+    );
+  }
+
+  /// Small amber "Estimated" tag for times the user hasn't confirmed.
+  Widget _estimatedTag() {
+    return Container(
+      margin: const EdgeInsets.only(top: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF0CC),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: const Text(
+        'Estimated',
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: Color(0xFF8A6A1F),
+          fontFamily: 'Inter',
+        ),
+      ),
+    );
+  }
+
+  /// The teal "Jamaat: 5:30 AM" pill with a pencil, or "Add time".
+  Widget _timePill(String? time24) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
+      decoration: BoxDecoration(
+        color: _teal.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(12),
+      ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
+          if (time24 != null) ...[
+            const Text(
+              'Jamaat: ',
+              style: TextStyle(
+                fontSize: 14,
+                color: _teal,
+                fontWeight: FontWeight.w600,
+                fontFamily: 'Inter',
+              ),
+            ),
+            Text(Masjid.decode(time24).format(context), style: _timeStyle),
+          ] else
+            const Text(
+              'Add time',
+              style: TextStyle(
+                fontSize: 14,
+                color: _teal,
+                fontWeight: FontWeight.w700,
+                fontFamily: 'Inter',
+              ),
+            ),
+          const SizedBox(width: 6),
+          _iconWidget(_editIcon, size: 16, color: _teal),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPrayerCard(Masjid m, int slot) {
+    final prayerName = Masjid.slots[slot];
+    final estimated = m.isSlotEstimated(slot);
+
+    return Semantics(
+      button: true,
+      label: 'Change $prayerName jamaat time',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _editTime(m, slot),
+        child: _card(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _iconWidget(_jumuahIcon, size: 26, color: _brown),
-              const SizedBox(width: 10),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
-                    "Jumu'ah",
-                    style: TextStyle(
+                  Text(
+                    prayerName,
+                    style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                       color: _textDark,
                       fontFamily: 'Inter',
                     ),
                   ),
-                  const Text(
-                    'Friday only',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: _teal,
-                      fontWeight: FontWeight.w600,
-                      fontFamily: 'Inter',
-                    ),
+                  if (estimated) _estimatedTag(),
+                ],
+              ),
+              _timePill(m.timeForSlot(slot)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildJumuahCard(Masjid m) {
+    final estimated = m.jumuah != null && m.isSlotEstimated(5);
+
+    return Semantics(
+      button: true,
+      label: m.jumuah == null ? "Add Jumu'ah time" : "Change Jumu'ah time",
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _editTime(m, 5),
+        child: _card(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  _iconWidget(_jumuahIcon, size: 26, color: _brown),
+                  const SizedBox(width: 10),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        "Jumu'ah",
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: _textDark,
+                          fontFamily: 'Inter',
+                        ),
+                      ),
+                      const Text(
+                        'Friday only',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: _teal,
+                          fontWeight: FontWeight.w600,
+                          fontFamily: 'Inter',
+                        ),
+                      ),
+                      if (estimated) _estimatedTag(),
+                    ],
                   ),
                 ],
               ),
+              _timePill(m.jumuah),
             ],
           ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: _teal.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  'Jamaat: ',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: _teal,
-                    fontWeight: FontWeight.w600,
-                    fontFamily: 'Inter',
-                  ),
-                ),
-                Text(time, style: _timeStyle),
-              ],
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

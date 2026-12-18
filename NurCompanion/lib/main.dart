@@ -20,6 +20,7 @@ import 'notifications/notification_service.dart';
 import 'notifications/alert_scheduler.dart';
 import 'widgets/prayer_settings_sheet.dart';
 import 'widgets/app_bottom_nav.dart';
+import 'theme/app_theme.dart';
 
 
 Future<void> main() async {
@@ -37,15 +38,12 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Muslim Pro',
+      title: kAppName,
       builder: (context, child) => SafeArea(
         top: false, // AppBars and the dashboard header handle the top themselves
         child: child!,
       ),
-      theme: ThemeData(
-        useMaterial3: true,
-        fontFamily: 'Roboto', 
-      ),
+      theme: buildAppTheme(),
       home: SplashScreen(
         next: const DashboardScreen(),
         onStart: () async {
@@ -86,7 +84,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
   String _nextPrayerText = 'Calculating next prayer...';
   
   Map<String, String> _prayerTimesStr = {
-    'Fazr': '--:--', 'Sunrise': '--:--', 'Zuhr': '--:--', 
+    'Fajr': '--:--', 'Sunrise': '--:--', 'Dhuhr': '--:--', 
     'Asr': '--:--', 'Maghrib': '--:--', 'Isha': '--:--',
   };
 
@@ -180,16 +178,16 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
           _locationIssue = issue;
 
           _prayerTimesStr = {
-            'Fazr': fajr != null ? DateFormat('h:mm').format(fajr) : '--:--',
+            'Fajr': fajr != null ? DateFormat('h:mm').format(fajr) : '--:--',
             'Sunrise': sunrise != null ? DateFormat('h:mm').format(sunrise) : '--:--',
-            'Zuhr': zuhr != null ? DateFormat('h:mm').format(zuhr) : '--:--',
+            'Dhuhr': zuhr != null ? DateFormat('h:mm').format(zuhr) : '--:--',
             'Asr': asr != null ? DateFormat('h:mm').format(asr) : '--:--',
             'Maghrib': maghrib != null ? DateFormat('h:mm').format(maghrib) : '--:--',
             'Isha': isha != null ? DateFormat('h:mm').format(isha) : '--:--',
           };
 
           _calculateNextPrayerText({
-            'Fazr': fajr, 'Sunrise': sunrise, 'Zuhr': zuhr,
+            'Fajr': fajr, 'Sunrise': sunrise, 'Dhuhr': zuhr,
             'Asr': asr, 'Maghrib': maghrib, 'Isha': isha,
           });
         });
@@ -511,7 +509,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            for (final name in const ['Fazr', 'Sunrise', 'Zuhr', 'Asr', 'Maghrib', 'Isha'])
+            for (final name in const ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'])
               Expanded(child: _buildPrayerTimeCol(name, _prayerTimesStr[name]!, scale)),
           ],
         ),

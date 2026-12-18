@@ -110,14 +110,31 @@ class AppBottomNav extends StatelessWidget {
 
   final int currentIndex;
 
+  // Inactive tabs: the same muted grey for icon and label.
+  static const Color _inactive = Color(0xFF7A7A7A);
+
   @override
   Widget build(BuildContext context) {
-    return BottomNavigationBar(
+    // White bar with a soft shadow above it (no Material tint).
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 12,
+            offset: const Offset(0, -2),
+          ),
+        ],
+      ),
+      child: BottomNavigationBar(
       currentIndex: currentIndex,
       onTap: (i) => goToTab(context, currentIndex, i),
       type: BottomNavigationBarType.fixed,
+      backgroundColor: Colors.white,
+      elevation: 0,
       selectedItemColor: _teal,
-      unselectedItemColor: Colors.black87, // label text; icons are coloured below
+      unselectedItemColor: _inactive, // label text; icons are coloured below
       selectedFontSize: 12,
       unselectedFontSize: 12,
       selectedLabelStyle:
@@ -130,7 +147,7 @@ class AppBottomNav extends StatelessWidget {
             icon: SvgPicture.asset(
               tab.$1,
               width: 24,
-              colorFilter: const ColorFilter.mode(Colors.grey, BlendMode.srcIn),
+              colorFilter: const ColorFilter.mode(_inactive, BlendMode.srcIn),
             ),
             activeIcon: SvgPicture.asset(
               tab.$1,
@@ -140,6 +157,7 @@ class AppBottomNav extends StatelessWidget {
             label: tab.$2,
           ),
       ],
+      ),
     );
   }
 }

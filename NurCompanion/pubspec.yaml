@@ -1,5 +1,5 @@
 name: nur_companion
-description: "A new Flutter project."
+description: "Prayer times, Quran, zikr, duas, Qibla and masjid jamaat times."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -52,7 +52,6 @@ dependencies:
   url_launcher: ^6.3.3
   flutter_svg: ^2.3.2
   hijri: ^3.0.0
-  islamic_hijri_calendar: ^0.0.5
   android_intent_plus: ^6.1.0
 
 dev_dependencies:
@@ -103,7 +102,14 @@ flutter:
         - asset: assets/fonts/ScheherazadeNew-Regular.ttf
     - family: Inter
       fonts:
-        - asset: assets/fonts/Inter_18pt-Thin.ttf
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700
     - family: KayPhoDu
       fonts:
         - asset: assets/fonts/KayPhoDu-Regular.ttf

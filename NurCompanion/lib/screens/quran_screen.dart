@@ -99,7 +99,24 @@ class _QuranScreenState extends State<QuranScreen> {
   @override
   void initState() {
     super.initState();
+    QuranDatabase.instance.lastRead.addListener(_onLastReadChanged);
     _load();
+  }
+
+  @override
+  void dispose() {
+    QuranDatabase.instance.lastRead.removeListener(_onLastReadChanged);
+    super.dispose();
+  }
+
+  // A new reading spot was saved (the reader saves as you scroll and when
+  // it closes). The reader may save while its page is being torn down, so
+  // update on the next microtask rather than in the middle of that.
+  void _onLastReadChanged() {
+    Future.microtask(() {
+      if (!mounted) return;
+      setState(() => _lastRead = QuranDatabase.instance.lastRead.value);
+    });
   }
 
   Future<void> _load() async {
