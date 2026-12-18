@@ -3,7 +3,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
 import '../services/location_service.dart';
 import '../services/prayer_time_service.dart';
-import '../services/prayer_tracker_service.dart';
 import '../services/prayer_settings.dart';
 import '../services/location_access.dart';
 import 'package:geocoding/geocoding.dart';
@@ -60,9 +59,11 @@ const _AppIcon _settingsIcon = _AppIcon(Icons.tune,svg: 'assets/icons/settings.s
 
 // Header and misc
 const _AppIcon _locationIcon = _AppIcon(Icons.location_on_outlined, svg: 'assets/icons/location.svg');
-const _AppIcon _checkIcon = _AppIcon(Icons.check, svg: 'assets/icons/check.svg');
 const _AppIcon _errorIcon = _AppIcon(Icons.location_off_outlined, svg: 'assets/icons/location_off.svg');
 const _AppIcon _defaultPrayerIcon = _AppIcon(Icons.access_time, svg: 'assets/icons/clock.svg');
+
+// The five daily prayers, in the order they are listed
+const List<String> _fivePrayers = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
 // The five prayers (key = lowercase prayer name)
 const Map<String, _AppIcon> _prayerIcons = {
@@ -114,7 +115,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
   LocationIssue? _issue;
   String _locationText = '';
   Map<String, DateTime> _times = {};
-  Map<String, bool> _done = {};
   PrayerSettings _settings = const PrayerSettings();
 
   @override
@@ -138,33 +138,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     if (_times.isEmpty) return;
 
     // New calendar day since the times were loaded: reload everything.
-    // Otherwise just re-check the tracking day (we may have crossed Fajr).
-    if (DateUtils.isSameDay(_times.values.first, DateTime.now())) {
-      _refreshTracker();
-    } else {
+    if (!DateUtils.isSameDay(_times.values.first, DateTime.now())) {
       _load();
     }
-  }
-
-  DateTime? _fajrTime(Map<String, DateTime> times) {
-    for (final e in times.entries) {
-      if (e.key.toLowerCase() == 'fajr') return e.value;
-    }
-    return null;
-  }
-
-  Future<void> _refreshTracker() async {
-    final fajr = _fajrTime(_times);
-    if (fajr == null) return;
-    final done = await PrayerTrackerService.load(DateTime.now(), fajr);
-    if (mounted) setState(() => _done = done);
-  }
-
-  Future<void> _toggle(String name) async {
-    final id = name.toLowerCase();
-    final value = !(_done[id] ?? false);
-    setState(() => _done[id] = value);
-    await PrayerTrackerService.setDone(id, value);
   }
 
   Future<String> _getPlaceName(double lat, double lng) async {
@@ -218,14 +194,9 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
       }
 
       final times = _prayerService.getTodayTimes(lat, lng, _settings);
-      final fajr = _fajrTime(times);
-      final done = fajr == null
-          ? <String, bool>{}
-          : await PrayerTrackerService.load(DateTime.now(), fajr);
       if (!mounted) return;
       setState(() {
         _times = times;
-        _done = done;
         _locationText = placeName;
         _usingDefault = usedDefault;
         _issue = issue;
@@ -308,27 +279,6 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     );
   }
 
-  Widget _buildTick(bool done, VoidCallback onTap) {
-    return InkResponse(
-      onTap: onTap,
-      radius: 26,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        width: 32,
-        height: 32,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: done ? _teal : Colors.transparent,
-          border: Border.all(color: _teal, width: 2),
-        ),
-        child: done
-            ? _iconWidget(_checkIcon, size: 20, color: Colors.white)
-            : null,
-      ),
-    );
-  }
-
   /// Teal header card: date, location and calculation method.
   Widget _buildHeader() {
     return Container(
@@ -400,7 +350,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     );
   }
 
-  /// One of the five tracked prayers: badge, name, time, tick.
+  /// One of the five daily prayers: badge, name, time.
   Widget _buildPrayerCard(String name, DateTime time) {
     final id = name.toLowerCase();
     return _card(
@@ -410,14 +360,12 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
           const SizedBox(width: 14),
           Expanded(child: Text(name, style: _titleStyle)),
           Text(DateFormat.jm().format(time), style: _timeStyle),
-          const SizedBox(width: 14),
-          _buildTick(_done[id] ?? false, () => _toggle(name)),
         ],
       ),
     );
   }
 
-  /// Extra times (no tracker circles) under their own heading, one card each.
+  /// Extra times under their own heading, one card each.
   Widget _buildExtraSection(String heading, Map<String, DateTime?> rows) {
     final entries = rows.entries.where((e) => e.value != null).toList();
     if (entries.isEmpty) return const SizedBox.shrink();
@@ -444,19 +392,11 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     );
   }
 
-  /// "Prayer" on the left, "Tracker" over the tick buttons on the right.
+  /// "Prayer" heading above the five prayer cards.
   Widget _buildPrayerHeading() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 0, 16, 12),
-      child: Row(
-        children: [
-          const Expanded(child: Text('Prayer', style: _headingStyle)),
-          Text(
-            'Tracker',
-            style: _headingStyle.copyWith(fontSize: 16),
-          ),
-        ],
-      ),
+    return const Padding(
+      padding: EdgeInsets.fromLTRB(8, 0, 16, 12),
+      child: Text('Prayer', style: _headingStyle),
     );
   }
 
@@ -590,7 +530,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                         _buildHeader(),
                         _buildPrayerHeading(),
                         ..._times.entries
-                            .where((e) => PrayerTrackerService.prayers
+                            .where((e) => _fivePrayers
                                 .contains(e.key.toLowerCase()))
                             .map((e) => _buildPrayerCard(e.key, e.value)),
                         _buildExtraSection('Sun', {

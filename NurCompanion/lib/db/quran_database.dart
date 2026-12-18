@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
@@ -201,7 +202,19 @@ class QuranDatabase {
 
   // ---------- Last read ----------
 
+  /// The latest reading spot ({'surah': n, 'ayah': n}). It changes the moment
+  /// a new spot is saved, so the "Continue reading" card never lags behind
+  /// the database write.
+  final ValueNotifier<Map<String, int>?> lastRead = ValueNotifier(null);
+
   Future<void> saveLastRead(int surahNumber, int ayahNumber) async {
+    final known = lastRead.value;
+    if (known != null &&
+        known['surah'] == surahNumber &&
+        known['ayah'] == ayahNumber) {
+      return; // already saved
+    }
+    lastRead.value = {'surah': surahNumber, 'ayah': ayahNumber};
     final db = await database;
     await db.insert(
       'last_read',
@@ -212,12 +225,15 @@ class QuranDatabase {
 
   /// Returns {'surah': n, 'ayah': n} or null if nothing read yet.
   Future<Map<String, int>?> getLastRead() async {
+    if (lastRead.value != null) return lastRead.value;
     final db = await database;
     final rows = await db.query('last_read', where: 'id = 1');
     if (rows.isEmpty) return null;
-    return {
+    // A save may have happened while the query ran: keep the newer one.
+    lastRead.value ??= {
       'surah': rows.first['surah_number'] as int,
       'ayah': rows.first['ayah_number'] as int,
     };
+    return lastRead.value;
   }
 }

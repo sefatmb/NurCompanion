@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../models/athkar_model.dart';
 import 'arabic_font_picker.dart';
@@ -97,6 +98,112 @@ class AthkarPager extends StatelessWidget {
       fontWeight: FontWeight.w600,
       color: _textDark,
     );
+  }
+
+  /// White box with a soft teal outline: "Why recite it", the benefit and its source.
+  Widget _benefitBox(Athkar athkar) {
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: _teal.withValues(alpha: 0.35), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Why recite it',
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+              color: _teal,
+              fontFamily: 'Inter',
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            athkar.benefit,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: _textDark,
+              height: 1.45,
+              fontFamily: 'Inter',
+            ),
+          ),
+          if (athkar.source.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(
+              athkar.source,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF7A7A7A),
+                fontFamily: 'Inter',
+              ),
+            ),
+          ],
+          if (athkar.link.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Builder(
+              builder: (context) => InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: () => _openLink(context, athkar.link),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.open_in_new, size: 16, color: _teal),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          'Read on ${athkar.link.replaceFirst('https://', '')}',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: _teal,
+                            decoration: TextDecoration.underline,
+                            decorationColor: _teal,
+                            fontFamily: 'Inter',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// Opens the hadith page in the browser; shows a short message if it can't.
+  Future<void> _openLink(BuildContext context, String url) async {
+    final messenger = ScaffoldMessenger.of(context);
+    var opened = false;
+    try {
+      opened = await launchUrl(
+        Uri.parse(url),
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (_) {}
+    if (!opened) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text("Couldn't open the link")),
+      );
+    }
   }
 
   /// Floating round arrow button.
@@ -308,6 +415,12 @@ class AthkarPager extends StatelessWidget {
                             fontFamily: 'Inter',
                           ),
                         ),
+
+                        // What it does, and where that comes from
+                        if (athkar.benefit.isNotEmpty) ...[
+                          const SizedBox(height: 24),
+                          _benefitBox(athkar),
+                        ],
 
                         const SizedBox(height: 40),
 
