@@ -1,7 +1,9 @@
 # Builds a downloadable APK of the NurCompanion app on GitHub.
 # Run it from the repository's "Actions" tab (Build APK -> Run workflow),
 # or it runs by itself when changes to NurCompanion/ are pushed to main.
-# The APK appears under the finished run, in "Artifacts".
+# The APK appears under the finished run, in "Artifacts". Builds of main also
+# save it in the repository as apk/NurCompanion-v<version>.apk, once per
+# version (the version is the "version:" line in NurCompanion/pubspec.yaml).
 
 name: Build APK
 
@@ -12,6 +14,9 @@ on:
     paths:
       - "NurCompanion/**"
       - ".github/workflows/build-apk.yml"
+
+permissions:
+  contents: write # lets the build save the APK in the repository
 
 jobs:
   build:
@@ -65,3 +70,23 @@ jobs:
           name: NurCompanion-apk
           path: NurCompanion/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
+
+      # Keeps one APK per app version in the repository (apk/ folder).
+      - name: Save APK in the repository
+        if: github.ref == 'refs/heads/main'
+        run: |
+          VERSION=$(grep '^version:' pubspec.yaml | sed 's/^version: *//; s/+.*//')
+          NAME="NurCompanion-v${VERSION}.apk"
+          cd ..
+          if [ -f "apk/${NAME}" ]; then
+            echo "apk/${NAME} is already saved; change the version in pubspec.yaml to save a new one."
+            exit 0
+          fi
+          mkdir -p apk
+          cp NurCompanion/build/app/outputs/flutter-apk/app-release.apk "apk/${NAME}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "apk/${NAME}"
+          git commit -m "Add ${NAME} [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
