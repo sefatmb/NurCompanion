@@ -46,7 +46,6 @@ const _AppIcon _editIcon = _AppIcon(Icons.edit_outlined, svg: 'assets/icons/edit
 const _AppIcon _deleteIcon = _AppIcon(Icons.delete_outline, svg: 'assets/icons/trash.svg');
 const _AppIcon _jumuahIcon = _AppIcon(Icons.event, svg: 'assets/icons/calendar.svg');
 const _AppIcon _mapIcon = _AppIcon(Icons.location_on_outlined, svg: 'assets/icons/location.svg');
-const _AppIcon _infoIcon = _AppIcon(Icons.info_outline, svg: 'assets/icons/info.svg');
 
 /// Draws the svg if the icon has one, otherwise the Material fallback.
 Widget _iconWidget(_AppIcon icon, {required double size, required Color color}) {
@@ -591,11 +590,11 @@ class _MasjidTimingsScreenState extends State<MasjidTimingsScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               children: [
-                if (selected.isEstimated) _buildEstimatedNotice(),
                 const Padding(
                   padding: EdgeInsets.fromLTRB(6, 0, 6, 10),
                   child: Text(
-                    'Tap a time to change it.',
+                    'Jamaat times can change, so confirm with the masjid. '
+                    'Tap a time to edit it.',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -628,37 +627,6 @@ class _MasjidTimingsScreenState extends State<MasjidTimingsScreen> {
     }
   }
 
-  /// Shown above the times while they are estimates, not the masjid's own.
-  Widget _buildEstimatedNotice() {
-    return _card(
-      color: const Color(0xFFFFF6E5),
-      border: Border.all(color: const Color(0xFFE8C77E)),
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _iconWidget(_infoIcon, size: 20, color: _brown),
-          const SizedBox(width: 10),
-          const Expanded(
-            child: Text(
-              'Times marked Estimated are not the masjid\'s own: daily '
-              'times are set a few minutes after today\'s calculated prayer '
-              'times, and Jumu\'ah uses a common Dhaka time. Please confirm '
-              'with the masjid, then tap a time to set the real one.',
-              style: TextStyle(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF5A4A2A),
-                height: 1.4,
-                fontFamily: 'Inter',
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   /// Change one jamaat time straight from the list (no need for the form).
   Future<void> _editTime(Masjid m, int slot) async {
     final name = Masjid.slots[slot];
@@ -681,27 +649,6 @@ class _MasjidTimingsScreenState extends State<MasjidTimingsScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('$name jamaat set to $label')),
-    );
-  }
-
-  /// Small amber "Estimated" tag for times the user hasn't confirmed.
-  Widget _estimatedTag() {
-    return Container(
-      margin: const EdgeInsets.only(top: 3),
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFF0CC),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: const Text(
-        'Estimated',
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          color: Color(0xFF8A6A1F),
-          fontFamily: 'Inter',
-        ),
-      ),
     );
   }
 
@@ -746,7 +693,6 @@ class _MasjidTimingsScreenState extends State<MasjidTimingsScreen> {
 
   Widget _buildPrayerCard(Masjid m, int slot) {
     final prayerName = Masjid.slots[slot];
-    final estimated = m.isSlotEstimated(slot);
 
     return Semantics(
       button: true,
@@ -772,7 +718,6 @@ class _MasjidTimingsScreenState extends State<MasjidTimingsScreen> {
                       fontFamily: 'Inter',
                     ),
                   ),
-                  if (estimated) _estimatedTag(),
                 ],
               ),
               _timePill(m.timeForSlot(slot)),
@@ -784,7 +729,6 @@ class _MasjidTimingsScreenState extends State<MasjidTimingsScreen> {
   }
 
   Widget _buildJumuahCard(Masjid m) {
-    final estimated = m.jumuah != null && m.isSlotEstimated(5);
 
     return Semantics(
       button: true,
@@ -822,7 +766,6 @@ class _MasjidTimingsScreenState extends State<MasjidTimingsScreen> {
                           fontFamily: 'Inter',
                         ),
                       ),
-                      if (estimated) _estimatedTag(),
                     ],
                   ),
                 ],
