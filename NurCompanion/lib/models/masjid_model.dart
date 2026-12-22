@@ -21,14 +21,20 @@ class Masjid {
   final String? mapsUrl;
 
   /// Which times are still estimates, as "fajr,dhuhr,asr,maghrib,isha,jumuah"
-  /// (e.g. "3,2,4,0,5,0"). A number means estimated: that many minutes after
-  /// the calculated prayer time, recalculated every day (the number is not
-  /// used for Jumu'ah). "-" means the user set that time. null = all set.
+  /// (e.g. "3,2,4,0,5,0"). A number means estimated: it picks one of the
+  /// allowed times near the Ashulia masjid's (see
+  /// MasjidQueries.withEstimatedTimes; the number is not used for Jumu'ah).
+  /// "-" means the user set that time. null = all set.
   final String? estimatedOffsets;
 
   /// Order of the entries in [estimatedOffsets].
   static const List<String> slots = [
-    'Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha', "Jumu'ah",
+    'Fajr',
+    'Dhuhr',
+    'Asr',
+    'Maghrib',
+    'Isha',
+    "Jumu'ah",
   ];
 
   List<String> get _entries => estimatedOffsets == null
@@ -40,11 +46,14 @@ class Masjid {
     final e = _entries;
     if (e.isEmpty) return false;
     // Older rows had no Jumu'ah entry: treat it like the rest of the masjid.
-    if (slot >= e.length) return slot == 5 && e.any((x) => int.tryParse(x) != null);
+    if (slot >= e.length) {
+      return slot == 5 && e.any((x) => int.tryParse(x) != null);
+    }
     return int.tryParse(e[slot]) != null;
   }
 
-  bool isPrayerEstimated(String prayer) => isSlotEstimated(slots.indexOf(prayer));
+  bool isPrayerEstimated(String prayer) =>
+      isSlotEstimated(slots.indexOf(prayer));
 
   /// True while any of the times is still an estimate.
   bool get isEstimated =>
@@ -136,12 +145,12 @@ class Masjid {
 
   /// The five daily prayers in order, as (name, "HH:mm").
   List<MapEntry<String, String>> get dailyJamaat => [
-        MapEntry('Fajr', fajr),
-        MapEntry('Dhuhr', dhuhr),
-        MapEntry('Asr', asr),
-        MapEntry('Maghrib', maghrib),
-        MapEntry('Isha', isha),
-      ];
+    MapEntry('Fajr', fajr),
+    MapEntry('Dhuhr', dhuhr),
+    MapEntry('Asr', asr),
+    MapEntry('Maghrib', maghrib),
+    MapEntry('Isha', isha),
+  ];
 
   static String encode(TimeOfDay t) =>
       '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';

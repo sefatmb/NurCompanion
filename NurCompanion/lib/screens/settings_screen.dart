@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
+import '../widgets/nur_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../services/arabic_font_settings.dart';
@@ -11,15 +13,15 @@ import '../widgets/reciter_picker.dart';
 import 'notification_settings_screen.dart';
 
 // Same palette as the other screens
-const Color _teal = Color(0xFF336B79);
-const Color _cream = Color(0xFFF7F4EB);
-const Color _brown = Color(0xFFA57D5C);
-const Color _textDark = Color(0xFF1F1F1F);
+const Color _teal = Color(0xFF16968A);
+const Color _cream = Color(0xFFF4F8F7);
+const Color _brown = Color(0xFF16968A);
+const Color _textDark = Color(0xFF1E2A29);
 
 const TextStyle _headingStyle = TextStyle(
-  fontSize: 16,
-  fontWeight: FontWeight.bold,
-  color: _teal,
+  fontSize: 17,
+  fontWeight: FontWeight.w700,
+  color: Color(0xFF1E2A29),
   fontFamily: 'Inter',
 );
 
@@ -33,7 +35,7 @@ const TextStyle _titleStyle = TextStyle(
 const TextStyle _subStyle = TextStyle(
   fontSize: 13,
   fontWeight: FontWeight.w500,
-  color: Color(0xFF3A3A3A),
+  color: Color(0xFF3D4A49),
   height: 1.3,
   fontFamily: 'Inter',
 );
@@ -52,7 +54,8 @@ class _AppIcon {
 
 const _AppIcon _backIcon =
     _AppIcon(Icons.arrow_back, svg: 'assets/icons/back.svg');
-const _AppIcon _arrowIcon = _AppIcon(Icons.chevron_right);
+const _AppIcon _arrowIcon =
+    _AppIcon(Icons.chevron_right, svg: 'assets/icons/front.svg');
 
 // One icon per setting (same ones the screens used in their app bars)
 const _AppIcon _prayerIcon =
@@ -154,8 +157,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               height: 40,
               alignment: Alignment.center,
               decoration: const BoxDecoration(
-                color: _cream,
-                shape: BoxShape.circle,
+                color: AppColors.primaryLight,
+                borderRadius: BorderRadius.all(Radius.circular(14)),
               ),
               child: _iconWidget(icon, size: 22, color: _brown),
             ),
@@ -192,14 +195,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         Container(
           margin: const EdgeInsets.only(bottom: 12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
-                blurRadius: 15,
-                offset: const Offset(0, 5),
-              ),
-            ],
+            borderRadius: BorderRadius.circular(kCardRadius),
+            boxShadow: kCardShadow,
           ),
           child: Material(
             color: Colors.white,
@@ -234,18 +231,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
       appBar: AppBar(
         title: const Text('Settings'),
         centerTitle: true,
-        backgroundColor: _teal,
-        foregroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
         titleTextStyle: const TextStyle(
-          color: Colors.white,
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
+          color: AppColors.textDark,
+          fontSize: 19,
+          fontWeight: FontWeight.w700,
           fontFamily: 'Inter',
         ),
         leading: IconButton(
-          icon: _iconWidget(_backIcon, size: 24, color: Colors.white),
+          icon: _iconWidget(_backIcon, size: 24, color: AppColors.textDark),
           tooltip: 'Back',
           onPressed: () => Navigator.maybePop(context),
         ),

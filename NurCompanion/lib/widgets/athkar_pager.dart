@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
+import 'nur_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -7,10 +9,10 @@ import 'arabic_font_picker.dart';
 import 'arabic_text.dart';
 
 // Same palette as the other screens
-const Color _teal = Color(0xFF336B79);
-const Color _cream = Color(0xFFF7F4EB);
+const Color _teal = Color(0xFF16968A);
+const Color _cream = Color(0xFFF4F8F7);
 const Color _green = Color(0xFF3E8E5B);
-const Color _textDark = Color(0xFF1F1F1F);
+const Color _textDark = Color(0xFF1E2A29);
 
 // ===================================================================
 // ICONS
@@ -108,13 +110,7 @@ class AthkarPager extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: _teal.withValues(alpha: 0.35), width: 1.5),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: kCardShadow,
       ),
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
       child: Column(
@@ -147,7 +143,7 @@ class AthkarPager extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF7A7A7A),
+                color: Color(0xFF7E8C8A),
                 fontFamily: 'Inter',
               ),
             ),
@@ -242,7 +238,7 @@ class AthkarPager extends StatelessWidget {
         content: Text(
           'All counters in $title will go back to 0.',
           style: const TextStyle(
-            color: Color(0xFF3A3A3A),
+            color: Color(0xFF3D4A49),
             fontWeight: FontWeight.w600,
             height: 1.4,
             fontFamily: 'Inter',
@@ -290,29 +286,27 @@ class AthkarPager extends StatelessWidget {
       appBar: AppBar(
         title: Text(title),
         centerTitle: true,
-        backgroundColor: _teal,
-        foregroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
         titleTextStyle: const TextStyle(
-          color: Colors.white,
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
+          color: AppColors.textDark,
+          fontSize: 19,
+          fontWeight: FontWeight.w700,
           fontFamily: 'Inter',
         ),
         leading: IconButton(
-          icon: _iconWidget(_backIcon, size: 24, color: Colors.white),
+          icon: _iconWidget(_backIcon, size: 24, color: AppColors.textDark),
           tooltip: 'Back',
           onPressed: () => Navigator.maybePop(context),
         ),
         actions: [
           IconButton(
-            icon: _iconWidget(_fontIcon, size: 24, color: Colors.white),
+            icon: _iconWidget(_fontIcon, size: 24, color: AppColors.textDark),
             tooltip: 'Arabic font',
             onPressed: () => showArabicFontPicker(context),
           ),
           IconButton(
-            icon: _iconWidget(_resetIcon, size: 24, color: Colors.white),
+            icon: _iconWidget(_resetIcon, size: 24, color: AppColors.textDark),
             tooltip: 'Reset All Counters',
             onPressed: () => _confirmReset(context),
           ),
@@ -335,7 +329,7 @@ class AthkarPager extends StatelessWidget {
                 children: [
                   SingleChildScrollView(
                     // extra bottom space so the floating arrows never cover content
-                    padding: const EdgeInsets.fromLTRB(24, 20, 24, 110),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
@@ -351,36 +345,18 @@ class AthkarPager extends StatelessWidget {
                                     const EdgeInsets.fromLTRB(20, 50, 20, 40),
                                 decoration: BoxDecoration(
                                   color: Colors.white,
-                                  borderRadius: BorderRadius.circular(24),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color:
-                                          Colors.black.withValues(alpha: 0.08),
-                                      blurRadius: 15,
-                                      offset: const Offset(0, 5),
-                                    ),
-                                  ],
+                                  borderRadius:
+                                      BorderRadius.circular(kCardRadius),
+                                  boxShadow: kCardShadow,
                                 ),
                                 child: _arabicBlock(athkar.textArabic),
                               ),
                             ),
-                            Container(
-                              width: 56,
-                              height: 56,
-                              decoration: const BoxDecoration(
-                                color: _teal,
-                                shape: BoxShape.circle,
-                              ),
-                              alignment: Alignment.center,
-                              child: Text(
-                                athkar.id,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.bold,
-                                  fontFamily: 'Inter',
-                                ),
-                              ),
+                            // Number in the same star used for ayah numbers
+                            NurNumberMedallion(
+                              int.tryParse(athkar.id) ?? 0,
+                              size: 58,
+                              filled: true,
                             ),
                           ],
                         ),
@@ -410,7 +386,7 @@ class AthkarPager extends StatelessWidget {
                             fontSize: 15,
                             fontStyle: FontStyle.italic,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF3A3A3A),
+                            color: Color(0xFF3D4A49),
                             height: 1.4,
                             fontFamily: 'Inter',
                           ),

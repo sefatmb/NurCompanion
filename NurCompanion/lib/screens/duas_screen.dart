@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
+
+import '../theme/app_theme.dart';
+import '../widgets/nur_ui.dart';
+
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:url_launcher/url_launcher.dart';
+
 import '../models/athkar_model.dart';
 import '../widgets/arabic_text.dart';
 import '../widgets/arabic_font_picker.dart';
 
 // Same palette as the other screens
-const Color _teal = Color(0xFF336B79);
-const Color _cream = Color(0xFFF7F4EB);
-const Color _textDark = Color(0xFF1F1F1F);
+const Color _teal = Color(0xFF16968A);
+const Color _cream = Color(0xFFF4F8F7);
+const Color _textDark = Color(0xFF1E2A29);
 
 // ===================================================================
 // ICONS
@@ -21,17 +27,29 @@ class _AppIcon {
   final String? svg;
 }
 
-const _AppIcon _backIcon =
-    _AppIcon(Icons.arrow_back, svg: 'assets/icons/back.svg');
-const _AppIcon _fontIcon =
-    _AppIcon(Icons.text_fields, svg: 'assets/icons/font.svg');
-const _AppIcon _prevIcon =
-    _AppIcon(Icons.arrow_back, svg: 'assets/icons/back.svg');
-const _AppIcon _nextIcon =
-    _AppIcon(Icons.arrow_forward, svg: 'assets/icons/front.svg');
+const _AppIcon _backIcon = _AppIcon(
+  Icons.arrow_back,
+  svg: 'assets/icons/back.svg',
+);
+const _AppIcon _fontIcon = _AppIcon(
+  Icons.text_fields,
+  svg: 'assets/icons/font.svg',
+);
+const _AppIcon _prevIcon = _AppIcon(
+  Icons.arrow_back,
+  svg: 'assets/icons/back.svg',
+);
+const _AppIcon _nextIcon = _AppIcon(
+  Icons.arrow_forward,
+  svg: 'assets/icons/front.svg',
+);
 
 /// Draws the svg if the icon has one, otherwise the Material fallback.
-Widget _iconWidget(_AppIcon icon, {required double size, required Color color}) {
+Widget _iconWidget(
+  _AppIcon icon, {
+  required double size,
+  required Color color,
+}) {
   final svg = icon.svg;
   if (svg == null) {
     return Icon(icon.fallback, size: size, color: color);
@@ -44,6 +62,71 @@ Widget _iconWidget(_AppIcon icon, {required double size, required Color color}) 
   );
 }
 
+/// The headings on the Duas pages, in order (shared by the list and the
+/// reader, so both always match).
+const List<String> duaSections = [
+  'Daily Routine',
+  'Masjid & Worship',
+  'Forgiveness & Remembrance',
+  'Food & Drink',
+  'Family & Others',
+  'Weather & Travel',
+  'Health & Protection',
+];
+
+/// Which heading each dua (by id) belongs to.
+const Map<String, String> duaCategoryById = {
+  '1': 'Weather & Travel',
+  '2': 'Weather & Travel',
+  '3': 'Food & Drink',
+  '4': 'Food & Drink',
+  '5': 'Health & Protection',
+  '6': 'Daily Routine',
+  '7': 'Daily Routine',
+  '8': 'Daily Routine',
+  '9': 'Health & Protection',
+  '10': 'Daily Routine',
+  '11': 'Daily Routine',
+  '12': 'Masjid & Worship',
+  '13': 'Masjid & Worship',
+  '14': 'Health & Protection',
+  '15': 'Health & Protection',
+  '16': 'Daily Routine',
+  '17': 'Daily Routine',
+  '18': 'Masjid & Worship',
+  '19': 'Masjid & Worship',
+  '20': 'Masjid & Worship',
+  '21': 'Health & Protection',
+  '22': 'Weather & Travel',
+  '23': 'Daily Routine',
+  '24': 'Daily Routine',
+  '25': 'Food & Drink',
+  '26': 'Health & Protection',
+  '27': 'Health & Protection',
+  '28': 'Weather & Travel',
+  '29': 'Daily Routine',
+  '30': 'Masjid & Worship',
+  '31': 'Masjid & Worship',
+  '32': 'Forgiveness & Remembrance',
+  '33': 'Forgiveness & Remembrance',
+  '34': 'Forgiveness & Remembrance',
+  '35': 'Forgiveness & Remembrance',
+  '36': 'Forgiveness & Remembrance',
+  '37': 'Masjid & Worship',
+  '38': 'Weather & Travel',
+  '39': 'Health & Protection',
+  '40': 'Health & Protection',
+  '41': 'Health & Protection',
+  '42': 'Health & Protection',
+  '43': 'Health & Protection',
+  '44': 'Health & Protection',
+  '45': 'Family & Others',
+  '46': 'Family & Others',
+  '47': 'Family & Others',
+  '48': 'Family & Others',
+  '50': 'Forgiveness & Remembrance',
+};
+
 /// All duas shown on the Duas screen (a fresh list each call, since the
 /// counters inside are changed while reading). Also used by Discover.
 List<Athkar> allDuas() => [
@@ -52,7 +135,8 @@ List<Athkar> allDuas() => [
     duaName: "Dua during thunder",
     textArabic: '''سُبْـحانَ الّذي يُسَبِّـحُ الـرَّعْدُ بِحَمْـدِهِ وَالملائِكـةُ مِنْ خيـفَته''',
     transliteration: "Subḥāna ‘l-ladhī yusabbiḥur-ra`du bi ḥamdihiwa ‘l-malā'ikatu min khīfatih.",
-    translation: 'Glory is to Him Whom thunder and angels glorify due to fear of Him.',
+    translation:
+        'Glory is to Him Whom thunder and angels glorify due to fear of Him.',
   ),
   Athkar(
     id: '2',
@@ -72,7 +156,8 @@ List<Athkar> allDuas() => [
     id: '4',
     duaName: "Dua after eating food",
     textArabic: 'الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مِنَ الْمُسْلِمِينَ',
-    transliteration: "Alhamdulillahil-ladhi at’amana wa saqana, wa ja’alana minal muslimin",
+    transliteration:
+        "Alhamdulillahil-ladhi at’amana wa saqana, wa ja’alana minal muslimin",
     translation: 'Praise be to Allah who has provided us with food and drink and made us among those who submit to Him.',
   ),
   Athkar(
@@ -80,20 +165,24 @@ List<Athkar> allDuas() => [
     duaName: "When visiting the sick",
     textArabic: 'لَا بَأْسَ طَهُورٌ إِنْ شَاءَ اللَّهُ',
     transliteration: "Lā ba'sa ṭahūrun in shā' Allāh",
-    translation: 'Do not worry, it will be a purification (for you), Allah willing',
+    translation:
+        'Do not worry, it will be a purification (for you), Allah willing',
   ),
   Athkar(
     id: '6',
     duaName: "When entering the toilet",
-    textArabic: 'اللَّهُـمَّ إِنِّيْ أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ',
+    textArabic:
+        'اللَّهُـمَّ إِنِّيْ أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ',
     transliteration: "Allahumma innee A’uzu bika minal-khubuthi wal-khaba-ith",
-    translation: 'O Allah, I seek protection in you from the male and female shayateen',
+    translation:
+        'O Allah, I seek protection in you from the male and female shayateen',
   ),
   Athkar(
     id: '7',
     duaName: "When exiting the toilet",
     textArabic: 'غُفْرَانَكَ الْحَمْدُ لِلَّهِ الَّذِي أَذْهَبَ عَنِّي الْأَذٰى وَعَافَانِي',
-    transliteration: "Ghufranaka Alhamdulillah illadhi adhhaba anni al-adha wa ‘aafaanee",
+    transliteration:
+        "Ghufranaka Alhamdulillah illadhi adhhaba anni al-adha wa ‘aafaanee",
     translation: '(O Allah) I seek forgiveness and pardon from You. All Praise be to Allah, who has taken away from me discomfort and granted me relief',
   ),
   Athkar(
@@ -156,7 +245,8 @@ List<Athkar> allDuas() => [
     id: '16',
     duaName: "Dua when waking up",
     textArabic: 'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ',
-    transliteration: "Alḥamdulillāhil-ladhī aḥyānā ba'da mā amātanā wa ilayhin-nushūr.",
+    transliteration:
+        "Alḥamdulillāhil-ladhī aḥyānā ba'da mā amātanā wa ilayhin-nushūr.",
     translation: 'Praise is to Allah Who gives us life after He has caused us to die and to Him is the return.',
   ),
   Athkar(
@@ -192,7 +282,8 @@ List<Athkar> allDuas() => [
     duaName: "Dua for parents",
     textArabic: 'رَّبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا',
     transliteration: "Rabbir-ḥamhumā kamā rabbayānī ṣaghīrā.",
-    translation: 'My Lord, have mercy upon them as they brought me up when I was small.',
+    translation:
+        'My Lord, have mercy upon them as they brought me up when I was small.',
   ),
   Athkar(
     id: '22',
@@ -219,7 +310,8 @@ List<Athkar> allDuas() => [
     id: '25',
     duaName: "Dua when breaking fast (Iftar)",
     textArabic: 'ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ',
-    transliteration: "Dhahabaẓ-ẓama'u wabtallatil-'urūqu, wa thabatal-ajru in shā' Allāh.",
+    transliteration:
+        "Dhahabaẓ-ẓama'u wabtallatil-'urūqu, wa thabatal-ajru in shā' Allāh.",
     translation: 'The thirst is gone, the veins are moistened, and the reward is confirmed, if Allah wills.',
   ),
   Athkar(
@@ -239,8 +331,10 @@ List<Athkar> allDuas() => [
   Athkar(
     id: '28',
     duaName: "Dua during a windstorm",
-    textArabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّهَا',
-    transliteration: "Allāhumma innī as'aluka khayrahā, wa a'ūdhu bika min sharrihā.",
+    textArabic:
+        'اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّهَا',
+    transliteration:
+        "Allāhumma innī as'aluka khayrahā, wa a'ūdhu bika min sharrihā.",
     translation: 'O Allah, I ask You for its good, and I seek refuge in You from its evil.',
   ),
   Athkar(
@@ -256,6 +350,188 @@ List<Athkar> allDuas() => [
     textArabic: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
     transliteration: "Rabbanā ātinā fid-dunyā ḥasanatan wa fil-ākhirati ḥasanatan wa qinā 'adhāban-nār.",
     translation: 'Our Lord, grant us good in this world and good in the Hereafter, and protect us from the torment of the Fire.',
+  ),
+  Athkar(
+    id: '31',
+    duaName: 'Dua after making wudu',
+    textArabic: 'أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ',
+    transliteration: 'Ash-hadu an lā ilāha illallāhu waḥdahu lā sharīka lah, wa ash-hadu anna Muḥammadan \'abduhu wa rasūluh.',
+    translation: 'I bear witness that there is no god but Allah alone, with no partner, and I bear witness that Muhammad is His servant and Messenger.',
+    source: 'Sahih Muslim 234',
+    link: 'https://sunnah.com/muslim:234',
+  ),
+  Athkar(
+    id: '32',
+    duaName: 'The best way to ask forgiveness (Sayyid al-Istighfar)',
+    textArabic: 'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',
+    transliteration: 'Allāhumma anta rabbī lā ilāha illā ant, khalaqtanī wa ana \'abduk, wa ana \'alā \'ahdika wa wa\'dika mastaṭa\'t, a\'ūdhu bika min sharri mā ṣana\'t, abū\'u laka bini\'matika \'alayya, wa abū\'u bidhanbī faghfir lī, fa innahu lā yaghfirudh-dhunūba illā ant.',
+    translation: 'O Allah, You are my Lord, there is no god but You. You created me and I am Your servant, and I keep Your covenant and promise as much as I can. I seek refuge in You from the evil of what I have done. I admit Your favour upon me and I admit my sin, so forgive me, for none forgives sins except You.',
+    source: 'Sahih al-Bukhari 6306',
+    link: 'https://sunnah.com/bukhari:6306',
+  ),
+  Athkar(
+    id: '33',
+    duaName: 'Asking Allah to forgive and accept repentance',
+    textArabic: 'رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ، إِنَّكَ أَنْتَ التَّوَّابُ الرَّحِيمُ',
+    transliteration:
+        'Rabbighfir lī wa tub \'alayya, innaka antat-Tawwābur-Raḥīm.',
+    translation: 'My Lord, forgive me and accept my repentance, You are the Accepter of repentance, the Most Merciful.',
+    source: 'Sunan Abi Dawud 1516',
+    link: 'https://sunnah.com/abudawud:1516',
+  ),
+  Athkar(
+    id: '34',
+    duaName: 'Asking Allah for pardon (Laylatul Qadr)',
+    textArabic: 'اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي',
+    transliteration:
+        'Allāhumma innaka \'afuwwun tuḥibbul-\'afwa fa\'fu \'annī.',
+    translation: 'O Allah, You are the One who pardons and You love to pardon, so pardon me.',
+    source: 'Jami\' at-Tirmidhi 3513',
+    link: 'https://sunnah.com/tirmidhi:3513',
+  ),
+  Athkar(
+    id: '35',
+    duaName: 'Dua when angry',
+    textArabic: 'أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ',
+    transliteration: 'A\'ūdhu billāhi minash-shayṭānir-rajīm.',
+    translation: 'I seek refuge in Allah from Satan, the accursed.',
+    source: 'Sahih al-Bukhari 3282',
+    link: 'https://sunnah.com/bukhari:3282',
+  ),
+  Athkar(
+    id: '36',
+    duaName: 'When something pleases you',
+    textArabic: 'مَا شَاءَ اللَّهُ لَا قُوَّةَ إِلَّا بِاللَّهِ',
+    transliteration: 'Mā shā’Allāhu lā quwwata illā billāh.',
+    translation:
+        'This is what Allah has willed; there is no power except with Allah.',
+    source: 'Qur\'an 18:39',
+    link: 'https://quran.com/18/39',
+  ),
+  Athkar(
+    id: '37',
+    duaName: 'Dua for a firm heart in faith',
+    textArabic: 'يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَىٰ دِينِكَ',
+    transliteration: 'Yā Muqallibal-qulūb, thabbit qalbī \'alā dīnik.',
+    translation: 'O Turner of hearts, keep my heart firm upon Your religion.',
+    source: 'Jami\' at-Tirmidhi 2140',
+    link: 'https://sunnah.com/tirmidhi:2140',
+  ),
+  Athkar(
+    id: '38',
+    duaName: 'Dua upon seeing the new moon',
+    textArabic: 'اللَّهُمَّ أَهِلَّهُ عَلَيْنَا بِالْيُمْنِ وَالْإِيمَانِ، وَالسَّلَامَةِ وَالْإِسْلَامِ، رَبِّي وَرَبُّكَ اللَّهُ',
+    transliteration: 'Allāhumma ahillahu \'alaynā bil-yumni wal-īmān, was-salāmati wal-islām, rabbī wa rabbukallāh.',
+    translation: 'O Allah, bring this moon upon us with blessing and faith, with safety and Islam. My Lord and your Lord is Allah.',
+    source: 'Jami\' at-Tirmidhi 3451',
+    link: 'https://sunnah.com/tirmidhi:3451',
+  ),
+  Athkar(
+    id: '39',
+    duaName: 'For protection from all harm (say 3 times)',
+    textArabic: 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ',
+    transliteration: 'Bismillāhil-ladhī lā yaḍurru ma\'asmihi shay\'un fil-arḍi wa lā fis-samā’i wa huwas-Samī\'ul-\'Alīm.',
+    translation: 'In the name of Allah, with whose name nothing on earth or in the heavens can cause harm, and He is the All-Hearing, the All-Knowing.',
+    source: 'Sunan Abi Dawud 5088',
+    link: 'https://sunnah.com/abudawud:5088',
+    targetCount: 3,
+  ),
+  Athkar(
+    id: '40',
+    duaName: 'When feeling pain in the body',
+    textArabic: 'بِسْمِ اللَّهِ (ثَلَاثًا)، أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ (سَبْعَ مَرَّاتٍ)',
+    transliteration: 'Place your hand where it hurts and say: Bismillāh (3 times), then: A\'ūdhu billāhi wa qudratihi min sharri mā ajidu wa uḥādhir (7 times).',
+    translation: 'In the name of Allah. I seek refuge in Allah and His power from the evil of what I feel and what I fear.',
+    source: 'Sahih Muslim 2202',
+    link: 'https://sunnah.com/muslim:2202',
+    targetCount: 7,
+  ),
+  Athkar(
+    id: '41',
+    duaName: 'Asking for wellbeing in this life and the next',
+    textArabic:
+        'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ',
+    transliteration:
+        'Allāhumma innī as’alukal-\'āfiyata fid-dunyā wal-ākhirah.',
+    translation:
+        'O Allah, I ask You for wellbeing in this world and the Hereafter.',
+    source: 'Sunan Abi Dawud 5074',
+    link: 'https://sunnah.com/abudawud:5074',
+  ),
+  Athkar(
+    id: '42',
+    duaName: 'When afraid or under pressure',
+    textArabic: 'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ',
+    transliteration: 'Ḥasbunallāhu wa ni\'mal-wakīl.',
+    translation:
+        'Allah is sufficient for us, and He is the best Disposer of affairs.',
+    source: 'Sahih al-Bukhari 4563',
+    link: 'https://sunnah.com/bukhari:4563',
+  ),
+  Athkar(
+    id: '43',
+    duaName: 'Dua for relief from debt',
+    textArabic: 'اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ',
+    transliteration: 'Allāhummakfinī biḥalālika \'an ḥarāmik, wa aghninī bifaḍlika \'amman siwāk.',
+    translation: 'O Allah, let what is lawful suffice me instead of what is unlawful, and by Your grace make me independent of all besides You.',
+    source: 'Jami\' at-Tirmidhi 3563',
+    link: 'https://sunnah.com/tirmidhi:3563',
+  ),
+  Athkar(
+    id: '44',
+    duaName: 'Dua for patience and steadfastness',
+    textArabic: 'رَبَّنَا أَفْرِغْ عَلَيْنَا صَبْرًا وَثَبِّتْ أَقْدَامَنَا وَانْصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ',
+    transliteration: 'Rabbanā afrigh \'alaynā ṣabran wa thabbit aqdāmanā wanṣurnā \'alal-qawmil-kāfirīn.',
+    translation: 'Our Lord, pour patience upon us, make our steps firm and help us against the disbelieving people.',
+    source: 'Qur\'an 2:250',
+    link: 'https://quran.com/2/250',
+  ),
+  Athkar(
+    id: '45',
+    duaName: 'Dua for spouse and children',
+    textArabic: 'رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا',
+    transliteration: 'Rabbanā hab lanā min azwājinā wa dhurriyyātinā qurrata a\'yunin waj\'alnā lil-muttaqīna imāmā.',
+    translation: 'Our Lord, grant us from our spouses and children comfort to our eyes, and make us leaders of the righteous.',
+    source: 'Qur\'an 25:74',
+    link: 'https://quran.com/25/74',
+  ),
+  Athkar(
+    id: '46',
+    duaName: 'Congratulating a newly married person',
+    textArabic: 'بَارَكَ اللَّهُ لَكَ، وَبَارَكَ عَلَيْكَ، وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ',
+    transliteration:
+        'Bārakallāhu lak, wa bāraka \'alayk, wa jama\'a baynakumā fī khayr.',
+    translation: 'May Allah bless you, shower His blessings upon you, and join you both in goodness.',
+    source: 'Sunan Abi Dawud 2130',
+    link: 'https://sunnah.com/abudawud:2130',
+  ),
+  Athkar(
+    id: '47',
+    duaName: 'When visiting the graves',
+    textArabic: 'السَّلَامُ عَلَيْكُمْ أَهْلَ الدِّيَارِ مِنَ الْمُؤْمِنِينَ وَالْمُسْلِمِينَ، وَإِنَّا إِنْ شَاءَ اللَّهُ بِكُمْ لَلَاحِقُونَ، أَسْأَلُ اللَّهَ لَنَا وَلَكُمُ الْعَافِيَةَ',
+    transliteration: 'As-salāmu \'alaykum ahlad-diyāri minal-mu’minīna wal-muslimīn, wa innā in shā’Allāhu bikum lalāḥiqūn, as’alullāha lanā wa lakumul-\'āfiyah.',
+    translation: 'Peace be upon you, people of these dwellings, believers and Muslims. We will, if Allah wills, join you. I ask Allah for wellbeing for us and for you.',
+    source: 'Sahih Muslim 975',
+    link: 'https://sunnah.com/muslim:975',
+  ),
+  Athkar(
+    id: '48',
+    duaName: 'Dua for someone who has died',
+    textArabic: 'اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ، وَعَافِهِ وَاعْفُ عَنْهُ',
+    transliteration: 'Allāhummaghfir lahu warḥamhu, wa \'āfihi wa\'fu \'anhu.',
+    translation: 'O Allah, forgive him and have mercy on him, keep him safe and pardon him.',
+    source: 'Sahih Muslim 963',
+    link: 'https://sunnah.com/muslim:963',
+  ),
+  Athkar(
+    id: '50',
+    duaName: 'Upon hearing good news or blessings',
+    textArabic: 'الْحَمْدُ لِلَّهِ الَّذِي بِنِعْمَتِهِ تَتِمُّ الصَّالِحَاتُ',
+    transliteration: 'Al-ḥamdu lillāhil-ladhī bini\'matihi tatimmuṣ-ṣāliḥāt.',
+    translation:
+        'All praise is for Allah, by whose favour good things are completed.',
+    source: 'Sunan Ibn Majah 3803',
+    link: 'https://sunnah.com/ibnmajah:3803',
   ),
 ];
 
@@ -273,48 +549,9 @@ class _DuaScreenState extends State<DuaScreen> {
   late final PageController _pageController;
   String _selectedCategory = 'All';
 
-  final List<String> _categories = [
-    'All',
-    'Daily Routine',
-    'Masjid & Worship',
-    'Food & Drink',
-    'Weather & Travel',
-    'Health & Protection',
-  ];
+  final List<String> _categories = ['All', ...duaSections];
 
-  //dua ID to its category
-  final Map<String, String> _duaCategories = {
-    '1': 'Weather & Travel',
-    '2': 'Weather & Travel',
-    '3': 'Food & Drink',
-    '4': 'Food & Drink',
-    '5': 'Health & Protection',
-    '6': 'Daily Routine',
-    '7': 'Daily Routine',
-    '8': 'Daily Routine',
-    '9': 'Health & Protection',
-    '10': 'Daily Routine',
-    '11': 'Daily Routine',
-    '12': 'Masjid & Worship',
-    '13': 'Masjid & Worship',
-    '14': 'Health & Protection',
-    '15': 'Health & Protection',
-    '16': 'Daily Routine',
-    '17': 'Daily Routine',
-    '18': 'Masjid & Worship',
-    '19': 'Masjid & Worship',
-    '20': 'Masjid & Worship',
-    '21': 'Health & Protection',
-    '22': 'Weather & Travel',
-    '23': 'Daily Routine',
-    '24': 'Daily Routine',
-    '25': 'Food & Drink',
-    '26': 'Health & Protection',
-    '27': 'Health & Protection',
-    '28': 'Weather & Travel',
-    '29': 'Daily Routine',
-    '30': 'Masjid & Worship',
-  };
+  final Map<String, String> _duaCategories = duaCategoryById;
 
   late final List<Athkar> _duaList = allDuas();
 
@@ -352,6 +589,52 @@ class _DuaScreenState extends State<DuaScreen> {
   }
 
   /// Floating round arrow button (same as the zikr screens).
+  /// "Source: Sahih Muslim 234", tappable to read it online.
+  Widget _sourceChip(Athkar dua) {
+    final hasLink = dua.link.isNotEmpty;
+    return Material(
+      color: AppColors.primaryLight,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: hasLink
+            ? () => launchUrl(
+                Uri.parse(dua.link),
+                mode: LaunchMode.externalApplication,
+              )
+            : null,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  'Source: ${dua.source}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primaryDark,
+                    fontFamily: 'Inter',
+                  ),
+                ),
+              ),
+              if (hasLink) ...[
+                const SizedBox(width: 6),
+                const Icon(
+                  Icons.open_in_new,
+                  size: 14,
+                  color: AppColors.primaryDark,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _arrowButton(_AppIcon icon, VoidCallback onTap) {
     return Material(
       color: Colors.white,
@@ -378,24 +661,22 @@ class _DuaScreenState extends State<DuaScreen> {
       appBar: AppBar(
         title: const Text('Everyday Duas'),
         centerTitle: true,
-        backgroundColor: _teal,
-        foregroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
         titleTextStyle: const TextStyle(
-          color: Colors.white,
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
+          color: AppColors.textDark,
+          fontSize: 19,
+          fontWeight: FontWeight.w700,
           fontFamily: 'Inter',
         ),
         leading: IconButton(
-          icon: _iconWidget(_backIcon, size: 24, color: Colors.white),
+          icon: _iconWidget(_backIcon, size: 24, color: AppColors.textDark),
           tooltip: 'Back',
           onPressed: () => Navigator.maybePop(context),
         ),
         actions: [
           IconButton(
-            icon: _iconWidget(_fontIcon, size: 24, color: Colors.white),
+            icon: _iconWidget(_fontIcon, size: 24, color: AppColors.textDark),
             tooltip: 'Arabic font',
             onPressed: () => showArabicFontPicker(context),
           ),
@@ -422,9 +703,7 @@ class _DuaScreenState extends State<DuaScreen> {
                   onSelected: (_) => _selectCategory(category),
                   selectedColor: _teal,
                   backgroundColor: Colors.white,
-                  side: BorderSide(
-                    color: isSelected ? _teal : Colors.black12,
-                  ),
+                  side: BorderSide(color: isSelected ? _teal : Colors.black12),
                   labelStyle: TextStyle(
                     color: isSelected ? Colors.white : _teal,
                     fontWeight: FontWeight.w600,
@@ -459,7 +738,7 @@ class _DuaScreenState extends State<DuaScreen> {
                       children: [
                         SingleChildScrollView(
                           // extra bottom space so the floating arrows never cover content
-                          padding: const EdgeInsets.fromLTRB(24, 12, 24, 110),
+                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
@@ -472,14 +751,19 @@ class _DuaScreenState extends State<DuaScreen> {
                                     child: Container(
                                       width: double.infinity,
                                       padding: const EdgeInsets.fromLTRB(
-                                          20, 50, 20, 40),
+                                        20,
+                                        50,
+                                        20,
+                                        40,
+                                      ),
                                       decoration: BoxDecoration(
                                         color: Colors.white,
                                         borderRadius: BorderRadius.circular(24),
                                         boxShadow: [
                                           BoxShadow(
-                                            color: Colors.black
-                                                .withValues(alpha: 0.08),
+                                            color: Colors.black.withValues(
+                                              alpha: 0.08,
+                                            ),
                                             blurRadius: 15,
                                             offset: const Offset(0, 5),
                                           ),
@@ -493,23 +777,10 @@ class _DuaScreenState extends State<DuaScreen> {
                                       ),
                                     ),
                                   ),
-                                  Container(
-                                    width: 56,
-                                    height: 56,
-                                    decoration: const BoxDecoration(
-                                      color: _teal,
-                                      shape: BoxShape.circle,
-                                    ),
-                                    alignment: Alignment.center,
-                                    child: Text(
-                                      dua.id,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 22,
-                                        fontWeight: FontWeight.bold,
-                                        fontFamily: 'Inter',
-                                      ),
-                                    ),
+                                  NurNumberMedallion(
+                                    int.tryParse(dua.id) ?? 0,
+                                    size: 60,
+                                    filled: true,
                                   ),
                                 ],
                               ),
@@ -576,11 +847,15 @@ class _DuaScreenState extends State<DuaScreen> {
                                   fontSize: 15,
                                   fontStyle: FontStyle.italic,
                                   fontWeight: FontWeight.w600,
-                                  color: Color(0xFF3A3A3A),
+                                  color: Color(0xFF3D4A49),
                                   height: 1.4,
                                   fontFamily: 'Inter',
                                 ),
                               ),
+                              if (dua.source.isNotEmpty) ...[
+                                const SizedBox(height: 18),
+                                _sourceChip(dua),
+                              ],
                             ],
                           ),
                         ),

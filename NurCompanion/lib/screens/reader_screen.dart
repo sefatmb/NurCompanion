@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
@@ -11,13 +12,13 @@ import '../services/reciter_settings.dart';
 import '../widgets/reciter_picker.dart';
 import '../widgets/arabic_text.dart';
 import '../widgets/arabic_font_picker.dart';
+import '../widgets/nur_ui.dart';
 
 // Same palette as the other screens
-const Color _teal = Color(0xFF336B79);
-const Color _cream = Color(0xFFF7F4EB);
-const Color _green = Color(0xFF3E8E5B);
-const Color _greenTint = Color(0xFFEAF4EE);
-const Color _textDark = Color(0xFF1F1F1F);
+const Color _teal = Color(0xFF16968A);
+const Color _cream = Color(0xFFF4F8F7);
+const Color _greenTint = Color(0xFFE2F3F1);
+const Color _textDark = Color(0xFF1E2A29);
 
 const TextStyle _titleStyle = TextStyle(
   fontSize: 16,
@@ -83,18 +84,16 @@ AppBar _buildAppBar(
   return AppBar(
     title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
     centerTitle: true,
-    backgroundColor: _teal,
-    foregroundColor: Colors.white,
     elevation: 0,
     scrolledUnderElevation: 0,
     titleTextStyle: const TextStyle(
-      color: Colors.white,
-      fontSize: 20,
-      fontWeight: FontWeight.w600,
+      color: AppColors.textDark,
+      fontSize: 19,
+      fontWeight: FontWeight.w700,
       fontFamily: 'Inter',
     ),
     leading: IconButton(
-      icon: _iconWidget(_backIcon, size: 24, color: Colors.white),
+      icon: _iconWidget(_backIcon, size: 24, color: AppColors.textDark),
       tooltip: 'Back',
       onPressed: () => Navigator.maybePop(context),
     ),
@@ -502,10 +501,10 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
                   CircularProgressIndicator(
                     value: progress,
                     strokeWidth: 3,
-                    color: Colors.white,
-                    backgroundColor: Colors.white24,
+                    color: _teal,
+                    backgroundColor: AppColors.primaryLight,
                   ),
-                  _iconWidget(_cancelIcon, size: 14, color: Colors.white),
+                  _iconWidget(_cancelIcon, size: 14, color: AppColors.textDark),
                 ],
               ),
             ),
@@ -514,7 +513,7 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
         if (_downloaded) {
           return PopupMenuButton<String>(
             tooltip: 'Audio downloaded',
-            icon: _iconWidget(_downloadedIcon, size: 24, color: Colors.white),
+            icon: _iconWidget(_downloadedIcon, size: 24, color: _teal),
             color: Colors.white,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
@@ -531,7 +530,7 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
           );
         }
         return IconButton(
-          icon: _iconWidget(_downloadIcon, size: 24, color: Colors.white),
+          icon: _iconWidget(_downloadIcon, size: 24, color: AppColors.textDark),
           tooltip: 'Download audio',
           onPressed: _startDownload,
         );
@@ -547,6 +546,7 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.08),
@@ -597,7 +597,7 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF3A3A3A),
+                        color: Color(0xFF3D4A49),
                         fontFamily: 'Inter',
                       ),
                     ),
@@ -621,49 +621,26 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: isPlayingThis ? _greenTint : Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(kCardRadius),
         border: Border.all(
-          color: isPlayingThis ? _green : Colors.transparent,
+          color: isPlayingThis ? _teal : Colors.transparent,
           width: 1.5,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 15,
-            offset: const Offset(0, 5),
-          ),
-        ],
+        boxShadow: kCardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              // Ayah number badge
-              Container(
-                width: 32,
-                height: 32,
-                decoration: const BoxDecoration(
-                  color: _teal,
-                  shape: BoxShape.circle,
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  '${a.ayahNumber}',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: 'Inter',
-                  ),
-                ),
-              ),
+              // Ayah number in a star
+              NurNumberMedallion(a.ayahNumber, size: 38, filled: isPlayingThis),
               const Spacer(),
               IconButton(
                 icon: _iconWidget(
                   isPlayingThis && _isPlaying ? _pauseIcon : _playIcon,
                   size: 28,
-                  color: isPlayingThis ? _green : _teal,
+                  color: _teal,
                 ),
                 tooltip: isPlayingThis && _isPlaying ? 'Pause' : 'Play ayah',
                 onPressed: () {
@@ -701,12 +678,77 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
             style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF3A3A3A),
+              color: Color(0xFF3D4A49),
               height: 1.5,
               fontFamily: 'Inter',
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// Teal card at the top: surah name, meaning, verse count and Bismillah.
+  Widget _buildSurahHeader({required bool withBismillah}) {
+    final s = widget.surah;
+    final white70 = Colors.white.withValues(alpha: 0.8);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: NurHeaderBackground(
+        borderRadius: BorderRadius.circular(24),
+        skylineHeight: 56,
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 22),
+        child: Column(
+          children: [
+            Text(
+              s.nameEnglish,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 24,
+                fontWeight: FontWeight.w700,
+                fontFamily: 'Inter',
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              s.meaning,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: white70,
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                fontFamily: 'Inter',
+              ),
+            ),
+            const SizedBox(height: 14),
+            Container(height: 1, width: 180, color: Colors.white.withValues(alpha: 0.35)),
+            const SizedBox(height: 12),
+            Text(
+              '${s.revelationType.toUpperCase()}  •  ${s.ayahCount} VERSES',
+              style: TextStyle(
+                color: white70,
+                fontSize: 12.5,
+                letterSpacing: 0.6,
+                fontWeight: FontWeight.w600,
+                fontFamily: 'Inter',
+              ),
+            ),
+            if (withBismillah) ...[
+              const SizedBox(height: 16),
+              AnimatedOpacity(
+                duration: const Duration(milliseconds: 200),
+                opacity: _inBismillah ? 1 : 0.92,
+                child: ArabicText(
+                  _bismillah,
+                  fontSize: 26,
+                  height: 1.6,
+                  color: Colors.white,
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -721,12 +763,12 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
         '${s.number}. ${s.nameEnglish}',
         actions: [
           IconButton(
-            icon: _iconWidget(_reciterIcon, size: 24, color: Colors.white),
+            icon: _iconWidget(_reciterIcon, size: 24, color: AppColors.textDark),
             tooltip: 'Reciter',
             onPressed: () => showReciterPicker(context),
           ),
           IconButton(
-            icon: _iconWidget(_fontIcon, size: 24, color: Colors.white),
+            icon: _iconWidget(_fontIcon, size: 24, color: AppColors.textDark),
             tooltip: 'Arabic font',
             onPressed: () => showArabicFontPicker(context),
           ),
@@ -748,14 +790,16 @@ class _SurahReaderPageState extends State<SurahReaderPage> {
                   itemCount: _ayahs.length + _headerCount,
                   itemBuilder: (context, i) {
                     if (_showBismillahHeader && i == 0) {
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 20),
-                        child: ArabicText(
-                          _bismillah,
-                          fontSize: 28,
-                          height: 1.6,
-                          color: _inBismillah ? _green : _textDark,
-                        ),
+                      return _buildSurahHeader(withBismillah: true);
+                    }
+                    // Surahs without a Bismillah row still get the header
+                    if (i == 0) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _buildSurahHeader(withBismillah: false),
+                          _buildAyahCard(_ayahs[0]),
+                        ],
                       );
                     }
                     return _buildAyahCard(_ayahs[i - _headerCount]);

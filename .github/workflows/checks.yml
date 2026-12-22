@@ -1,0 +1,64 @@
+# Runs the NurCompanion checks (analyze, tests, debug APK) on branches and
+# pull requests, without touching main or saving anything to the repo.
+
+name: Checks
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "NurCompanion/**"
+      - ".github/workflows/checks.yml"
+  push:
+    branches-ignore: [main]
+    paths:
+      - "NurCompanion/**"
+      - ".github/workflows/checks.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: NurCompanion
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Get packages
+        run: flutter pub get
+
+      # Reported only: style differences don't fail the run.
+      - name: Format check (report only)
+        continue-on-error: true
+        run: dart format --output=none --set-exit-if-changed lib/screens/ask_nur_screen.dart lib/services/ask_nur_api.dart lib/widgets/ask_nur_answer_card.dart test/
+
+      # Fails on errors only, so existing warnings in older code don't block.
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Tests
+        run: flutter test --reporter expanded
+
+      - name: Build debug APK
+        run: flutter build apk --debug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NurCompanion-debug-apk
+          path: NurCompanion/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error

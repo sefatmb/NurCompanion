@@ -16,10 +16,12 @@ import 'screens/masjid_timings_screen.dart';
 import 'screens/notification_settings_screen.dart';
 import 'screens/duas_list_screen.dart';
 import 'screens/splash_screen.dart';
+import 'screens/ask_nur_screen.dart';
 import 'notifications/notification_service.dart';
 import 'notifications/alert_scheduler.dart';
 import 'widgets/prayer_settings_sheet.dart';
 import 'widgets/app_bottom_nav.dart';
+import 'widgets/nur_ui.dart';
 import 'theme/app_theme.dart';
 
 
@@ -82,6 +84,10 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
   String get _gregorianText => DateFormat('dd MMMM yyyy').format(DateTime.now());
   String get _hijriText => HijriCalendar.now().toFormat("dd MMMM yyyy AH");
   String _nextPrayerText = 'Calculating next prayer...';
+  String _currentPrayerText = '';
+  String _currentPrayer = ''; // highlighted in the header's prayer row
+  // Today's prayer times, kept so the two lines above stay up to date.
+  Map<String, DateTime?> _todayTimes = {};
   
   Map<String, String> _prayerTimesStr = {
     'Fajr': '--:--', 'Sunrise': '--:--', 'Dhuhr': '--:--', 
@@ -110,6 +116,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
     if (mounted) {
       setState(() {
         _currentTime = DateFormat('h:mm a').format(DateTime.now());
+        if (_todayTimes.isNotEmpty) _calculateNextPrayerText(_todayTimes);
       });
     }
   }
@@ -186,10 +193,11 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
             'Isha': isha != null ? DateFormat('h:mm').format(isha) : '--:--',
           };
 
-          _calculateNextPrayerText({
+          _todayTimes = {
             'Fajr': fajr, 'Sunrise': sunrise, 'Dhuhr': zuhr,
             'Asr': asr, 'Maghrib': maghrib, 'Isha': isha,
-          });
+          };
+          _calculateNextPrayerText(_todayTimes);
         });
       }
     } catch (e) {
@@ -197,6 +205,8 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
         setState(() {
           _currentLocation = 'Location unavailable';
           _nextPrayerText = 'Unable to calculate times';
+          _currentPrayerText = '';
+          _todayTimes = {};
         });
       }
     }
@@ -277,9 +287,21 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
     AlertScheduler.rescheduleAll();
   }
 
+  /// Sets the "Currently it's ... time" and "Next prayer is ... away" lines.
   void _calculateNextPrayerText(Map<String, DateTime?> orderedTimes) {
     DateTime now = DateTime.now();
     DateTime? nextPrayerTime;
+
+    // The current waqt is the last one that has started. Before Fajr it is
+    // still last night's Isha. Between sunrise and Dhuhr there is no prayer.
+    String current = 'Isha';
+    for (final entry in orderedTimes.entries) {
+      if (entry.value != null && !entry.value!.isAfter(now)) current = entry.key;
+    }
+    _currentPrayer = current;
+    _currentPrayerText = current == 'Sunrise'
+        ? 'Currently no prayer time (after sunrise)'
+        : "Currently it's $current time";
     
     for (var entry in orderedTimes.entries) {
       if (entry.value != null && entry.value!.isAfter(now)) {
@@ -324,10 +346,21 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
   }
 
   // ---------- Responsive layout ----------
-  static const Color _teal = Color(0xFF336B79);
-  static const Color _cream = Color(0xFFF7F4EB);
-  static const Color _errorRed = Color(0xFFFF8A80);
-  static const double _cardOverlap = 40;
+  static const Color _teal = AppColors.primary;
+  static const Color _errorRed = Color(0xFFFFB4AB);
+
+  // How far the white features sheet slides up over the teal header.
+  static const double _sheetOverlap = 28;
+
+  // The six times shown in the header, with an icon for each.
+  static const List<(String, String)> _prayerIcons = [
+    ('Fajr', 'assets/icons/moon.svg'),
+    ('Sunrise', 'assets/icons/sunrise.svg'),
+    ('Dhuhr', 'assets/icons/sun.svg'),
+    ('Asr', 'assets/icons/sun.svg'),
+    ('Maghrib', 'assets/icons/sunset.svg'),
+    ('Isha', 'assets/icons/moon.svg'),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -337,7 +370,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
     final scale = mq.size.shortestSide >= 600 ? 1.3 : 1.0;
 
     return Scaffold(
-      backgroundColor: _cream,
+      backgroundColor: AppColors.background,
       body: TabSwipe(
         currentIndex: 0,
         child: RefreshIndicator(
@@ -348,15 +381,15 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
             physics: const AlwaysScrollableScrollPhysics(),
             child: Column(
               children: [
-                // Teal header
-                Container(
-                  width: double.infinity,
-                  color: _teal,
+                // Teal header with the mosque skyline
+                NurHeaderBackground(
+                  showMoon: true,
+                  skylineHeight: 90 * scale,
                   padding: EdgeInsets.fromLTRB(
                     20,
-                    mq.padding.top + 20,
+                    mq.padding.top + 14,
                     20,
-                    20,
+                    20 + _sheetOverlap,
                   ),
                   child: Center(
                     child: ConstrainedBox(
@@ -366,34 +399,33 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                   ),
                 ),
 
-                // White tools card overlapping the header
-                Stack(
-                  children: [
-                    const Positioned(
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      height: _cardOverlap,
-                      child: ColoredBox(
-                        color: _teal,
-                      ),
+                // Light sheet that slides up over the header
+                Transform.translate(
+                  offset: const Offset(0, -_sheetOverlap),
+                  child: Container(
+                    width: double.infinity,
+                    decoration: const BoxDecoration(
+                      color: AppColors.background,
+                      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
                     ),
-
-                    Center(
+                    child: Center(
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 640),
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(
-                            20,
-                            0,
-                            20,
-                            24,
+                          padding: const EdgeInsets.fromLTRB(kPagePadding, 12, kPagePadding, 0),
+                          child: Column(
+                            children: [
+                              const NurSheetHandle(),
+                              const SizedBox(height: 14),
+                              _buildToolsCard(scale),
+                              const SizedBox(height: 16),
+                              _buildAskNurCard(),
+                            ],
                           ),
-                          child: _buildToolsCard(scale),
                         ),
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ],
             ),
@@ -404,90 +436,114 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
     );
   }
 
-  // ---------- Header (location, dates, time, prayer row) ----------
+  // ---------- Header (date, location, time, prayer row) ----------
 
   Widget _buildHeaderContent(double scale) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
+        // Date and location on the left, alarms on the right
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Flexible(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SvgPicture.asset(
-                      'assets/icons/location.svg',
-                      width: 16 * scale,
-                      height: 16 * scale,
-                      colorFilter: const ColorFilter.mode(
-                        Colors.white,
-                        BlendMode.srcIn,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildDateToggle(scale),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      SvgPicture.asset(
+                        'assets/icons/location.svg',
+                        width: 15 * scale,
+                        height: 15 * scale,
+                        colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
                       ),
-                    ),
-                    SizedBox(width: 6 * scale),
-                    Flexible(
-                      child: Text(
-                        _currentLocation,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 12 * scale,
-                          fontWeight: FontWeight.w600,
-                          fontFamily: 'Inter',
+                      SizedBox(width: 5 * scale),
+                      Flexible(
+                        child: Text(
+                          _currentLocation,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 15 * scale,
+                            fontWeight: FontWeight.w700,
+                            fontFamily: 'Inter',
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+                ],
               ),
             ),
-            IconButton(
-              icon: SvgPicture.asset(
-                'assets/icons/bell.svg',
-                width: 28 * scale,
-                height: 28 * scale,
-                colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+            const SizedBox(width: 12),
+            Material(
+              color: Colors.white.withValues(alpha: 0.18),
+              shape: const CircleBorder(),
+              clipBehavior: Clip.antiAlias,
+              child: IconButton(
+                tooltip: 'Alarms & notifications',
+                icon: SvgPicture.asset(
+                  'assets/icons/bell.svg',
+                  width: 22 * scale,
+                  height: 22 * scale,
+                  colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+                ),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const NotificationSettingsScreen()),
+                  );
+                },
               ),
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const NotificationSettingsScreen()),
-                );
-              },
             ),
           ],
         ),
-        const SizedBox(height: 16),
-        _buildDateToggle(scale),
+        SizedBox(height: 22 * scale),
+        if (_currentPrayerText.isNotEmpty)
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 12 * scale, vertical: 5 * scale),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.18),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              _currentPrayerText,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 13.5 * scale,
+                fontWeight: FontWeight.w700,
+                fontFamily: 'Inter',
+              ),
+            ),
+          ),
+        SizedBox(height: 6 * scale),
         Text(
           _currentTime,
           style: TextStyle(
-              color: Colors.white,
-              fontSize: 48 * scale,
-              fontWeight: FontWeight.w400,
-              fontFamily: 'Inter'),
+            color: Colors.white,
+            fontSize: 50 * scale,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.5,
+            fontFamily: 'Inter',
+          ),
         ),
         Text(
           _nextPrayerText,
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: Colors.white,
+            color: Colors.white.withValues(alpha: 0.9),
             fontSize: 14 * scale,
             fontWeight: FontWeight.w500,
             fontFamily: 'Inter',
           ),
         ),
         if (_usingDefaultLocation) ...[
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           Text(
             _locationHelpText,
             textAlign: TextAlign.center,
@@ -503,14 +559,14 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
             _buildEnableLocationButton(scale),
           ],
         ],
-        SizedBox(height: _usingDefaultLocation ? 14 : 24),
-        const Divider(color: Colors.white30, thickness: 1),
-        const SizedBox(height: 15),
+        SizedBox(height: 22 * scale),
+        // Six prayer times; the current one is highlighted
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            for (final name in const ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'])
-              Expanded(child: _buildPrayerTimeCol(name, _prayerTimesStr[name]!, scale)),
+            for (final (name, icon) in _prayerIcons)
+              Expanded(
+                child: _buildPrayerTimeCol(name, icon, _prayerTimesStr[name]!, scale),
+              ),
           ],
         ),
       ],
@@ -523,34 +579,35 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: _onDateTapped,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
-        child: ClipRect(
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 350),
-            switchInCurve: Curves.easeOut,
-            switchOutCurve: Curves.easeIn,
-            transitionBuilder: (child, animation) {
-              final isIncoming = child.key == key;
-              // Incoming text rises from below; outgoing text slides up and out
-              final offset = Tween<Offset>(
-                begin: isIncoming ? const Offset(0, 0.6) : const Offset(0, -0.6),
-                end: Offset.zero,
-              ).animate(animation);
-              return SlideTransition(
-                position: offset,
-                child: FadeTransition(opacity: animation, child: child),
-              );
-            },
-            child: Text(
-              _showHijri ? _hijriText : _gregorianText,
-              key: key,
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 18 * scale,
-                fontWeight: FontWeight.w600,
-                fontFamily: 'Inter',
-              ),
+      child: ClipRect(
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 350),
+          switchInCurve: Curves.easeOut,
+          switchOutCurve: Curves.easeIn,
+          layoutBuilder: (current, previous) => Stack(
+            alignment: Alignment.centerLeft,
+            children: [...previous, ?current],
+          ),
+          transitionBuilder: (child, animation) {
+            final isIncoming = child.key == key;
+            // Incoming text rises from below; outgoing text slides up and out
+            final offset = Tween<Offset>(
+              begin: isIncoming ? const Offset(0, 0.6) : const Offset(0, -0.6),
+              end: Offset.zero,
+            ).animate(animation);
+            return SlideTransition(
+              position: offset,
+              child: FadeTransition(opacity: animation, child: child),
+            );
+          },
+          child: Text(
+            _showHijri ? _hijriText : _gregorianText,
+            key: key,
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.85),
+              fontSize: 13 * scale,
+              fontWeight: FontWeight.w500,
+              fontFamily: 'Inter',
             ),
           ),
         ),
@@ -558,64 +615,131 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
     );
   }
 
-  Widget _buildPrayerTimeCol(String name, String time, double scale) {
-    return Column(
-      children: [
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(name,
+  Widget _buildPrayerTimeCol(String name, String icon, String time, double scale) {
+    final isCurrent = name == _currentPrayer;
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 2),
+      padding: EdgeInsets.symmetric(vertical: 10 * scale),
+      decoration: BoxDecoration(
+        color: isCurrent ? Colors.white.withValues(alpha: 0.22) : Colors.transparent,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              name,
               style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 13 * scale,
-                  fontWeight: FontWeight.w600,
-                  fontFamily: 'Inter')
-           ),
-        ),
-        const SizedBox(height: 8),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(time,
+                color: Colors.white,
+                fontSize: 12.5 * scale,
+                fontWeight: FontWeight.w600,
+                fontFamily: 'Inter',
+              ),
+            ),
+          ),
+          SizedBox(height: 6 * scale),
+          SvgPicture.asset(
+            icon,
+            width: 22 * scale,
+            height: 22 * scale,
+            colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+          ),
+          SizedBox(height: 6 * scale),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              time,
               style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 14 * scale,
-                  fontWeight: FontWeight.bold,
-                  fontFamily: 'Inter')),
-        ),
-      ],
+                color: Colors.white,
+                fontSize: 13 * scale,
+                fontWeight: FontWeight.w700,
+                fontFamily: 'Inter',
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
-  // ---------- Tools card (grid adapts to available width) ----------
+  // ---------- Features (always 3 x 2) ----------
 
-    Widget _buildToolsCard(double scale) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-              color: Colors.black.withValues(alpha: 0.1),
-              blurRadius: 15,
-              offset: const Offset(0, 5)),
+  Widget _buildToolsCard(double scale) {
+    return NurCard(
+      padding: const EdgeInsets.fromLTRB(12, 16, 12, 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const NurSectionTitle('All Features', padding: EdgeInsets.fromLTRB(6, 0, 6, 16)),
+          GridView(
+            shrinkWrap: true,
+            padding: EdgeInsets.zero,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              mainAxisExtent: 104 * scale,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 8,
+            ),
+            children: [
+              _buildGridItem(context, 'Prayer Times', 'assets/icons/prayer_times.svg', const PrayerTimesScreen(), scale),
+              _buildGridItem(context, 'Zikr', 'assets/icons/tasbeeh.svg', const AthkarSelectionScreen(), scale),
+              _buildGridItem(context, 'Jamaat Times', 'assets/icons/mosque.svg', const MasjidTimingsScreen(), scale),
+              _buildGridItem(context, 'Nearby Mosques', 'assets/icons/nearby.svg', null, scale, isMosqueTool: true),
+              _buildGridItem(context, 'Qibla', 'assets/icons/qibla.svg', const QiblaScreen(), scale),
+              _buildGridItem(context, 'Duas', 'assets/icons/dua.svg', const DuasListScreen(), scale),
+            ],
+          ),
         ],
       ),
-      child: GridView(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3, // always 3 x 2
-          mainAxisExtent: 100 * scale,
-          mainAxisSpacing: 16,
-          crossAxisSpacing: 10,
-        ),
+    );
+  }
+
+  /// Full-width entry to Ask Nur, below the six features.
+  Widget _buildAskNurCard() {
+    return NurCard(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const AskNurScreen()),
+      ),
+      child: Row(
         children: [
-          _buildGridItem(context, 'Prayer Times', 'assets/icons/prayer_times.svg', const PrayerTimesScreen(), scale),
-          _buildGridItem(context, 'Zikr', 'assets/icons/tasbeeh.svg', const AthkarSelectionScreen(), scale),
-          _buildGridItem(context, 'Jamaat Times', 'assets/icons/mosque.svg', const MasjidTimingsScreen(), scale),
-          _buildGridItem(context, 'Nearby Mosques', 'assets/icons/nearby.svg', null, scale, isMosqueTool: true),
-          _buildGridItem(context, 'Qibla', 'assets/icons/qibla.svg', const QiblaScreen(), scale),
-          _buildGridItem(context, 'Duas', 'assets/icons/dua.svg', const DuasListScreen(), scale),
+          const NurIconBadge(asset: 'assets/icons/quran.svg', size: 50),
+          const SizedBox(width: 14),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Ask Nur',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textDark,
+                    fontFamily: 'Inter',
+                  ),
+                ),
+                SizedBox(height: 2),
+                Text(
+                  'Answers from the Quran & Hadith',
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.textMuted,
+                    fontFamily: 'Inter',
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            width: 34,
+            height: 34,
+            decoration: const BoxDecoration(color: _teal, shape: BoxShape.circle),
+            child: const Icon(Icons.arrow_forward, color: Colors.white, size: 18),
+          ),
         ],
       ),
     );
@@ -629,8 +753,10 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
     double scale, {
     bool isMosqueTool = false,
   }) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    return NurFeatureTile(
+      label: title,
+      asset: iconPath,
+      scale: scale,
       onTap: () async {
         if (isMosqueTool) {
           final messenger = ScaffoldMessenger.of(context);
@@ -649,25 +775,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
           }
         }
       },
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SvgPicture.asset(
-            iconPath,
-            width: 40 * scale,
-            height: 40 * scale,
-            colorFilter: const ColorFilter.mode(Color(0xFFA57D5C), BlendMode.srcIn),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-                fontSize: 12 * scale, color: Colors.black87, fontFamily: 'Kay Pho Du'),
-          ),
-        ],
-      ),
     );
   }
 }

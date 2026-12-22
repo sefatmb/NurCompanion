@@ -1,0 +1,2 @@
+# Copy to .dev.vars for local testing (npm run dev). Never share or commit .dev.vars.
+GEMINI_API_KEY=paste-your-key-here

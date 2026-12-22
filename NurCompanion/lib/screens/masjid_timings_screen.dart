@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
+import '../widgets/nur_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../db/masjid_queries.dart';
 import '../models/masjid_model.dart';
 import 'masjid_form_screen.dart';
@@ -11,11 +14,11 @@ import '../db/masjid_recents.dart';
 import '../widgets/app_time_picker.dart';
 
 // Same palette as the other screens
-const Color _teal = Color(0xFF336B79);
-const Color _cream = Color(0xFFF7F4EB);
-const Color _brown = Color(0xFFA57D5C);
+const Color _teal = Color(0xFF16968A);
+const Color _cream = Color(0xFFF4F8F7);
+const Color _brown = Color(0xFF16968A);
 const Color _red = Color(0xFFC0392B);
-const Color _textDark = Color(0xFF1F1F1F);
+const Color _textDark = Color(0xFF1E2A29);
 
 const TextStyle _timeStyle = TextStyle(
   fontSize: 16,
@@ -36,20 +39,43 @@ class _AppIcon {
   final String? svg;
 }
 
-const _AppIcon _backIcon =
-    _AppIcon(Icons.arrow_back, svg: 'assets/icons/back.svg');
+const _AppIcon _backIcon = _AppIcon(
+  Icons.arrow_back,
+  svg: 'assets/icons/back.svg',
+);
 const _AppIcon _alarmIcon = _AppIcon(Icons.alarm, svg: 'assets/icons/bell.svg');
-const _AppIcon _searchIcon = _AppIcon(Icons.search, svg: 'assets/icons/search.svg');
-const _AppIcon _mosqueIcon = _AppIcon(Icons.mosque, svg: 'assets/icons/mosque.svg');
+const _AppIcon _searchIcon = _AppIcon(
+  Icons.search,
+  svg: 'assets/icons/search.svg',
+);
+const _AppIcon _mosqueIcon = _AppIcon(
+  Icons.mosque,
+  svg: 'assets/icons/mosque.svg',
+);
 const _AppIcon _addIcon = _AppIcon(Icons.add, svg: 'assets/icons/add.svg');
-const _AppIcon _editIcon = _AppIcon(Icons.edit_outlined, svg: 'assets/icons/edit.svg');
-const _AppIcon _deleteIcon = _AppIcon(Icons.delete_outline, svg: 'assets/icons/trash.svg');
-const _AppIcon _jumuahIcon = _AppIcon(Icons.event, svg: 'assets/icons/calendar.svg');
-const _AppIcon _mapIcon = _AppIcon(Icons.location_on_outlined, svg: 'assets/icons/location.svg');
-const _AppIcon _infoIcon = _AppIcon(Icons.info_outline, svg: 'assets/icons/info.svg');
+const _AppIcon _editIcon = _AppIcon(
+  Icons.edit_outlined,
+  svg: 'assets/icons/edit.svg',
+);
+const _AppIcon _jumuahIcon = _AppIcon(
+  Icons.event,
+  svg: 'assets/icons/calendar.svg',
+);
+const _AppIcon _mapIcon = _AppIcon(
+  Icons.location_on_outlined,
+  svg: 'assets/icons/location.svg',
+);
+const _AppIcon _checkIcon = _AppIcon(
+  Icons.check,
+  svg: 'assets/icons/check.svg',
+);
 
 /// Draws the svg if the icon has one, otherwise the Material fallback.
-Widget _iconWidget(_AppIcon icon, {required double size, required Color color}) {
+Widget _iconWidget(
+  _AppIcon icon, {
+  required double size,
+  required Color color,
+}) {
   final svg = icon.svg;
   if (svg == null) {
     return Icon(icon.fallback, size: size, color: color);
@@ -71,10 +97,8 @@ class MasjidTimingsScreen extends StatefulWidget {
 
 class _MasjidTimingsScreenState extends State<MasjidTimingsScreen> {
   List<Masjid> _allMasjids = [];
-  List<Masjid> _filteredMasjids = [];
   int? _selectedId;
   bool _isLoading = true;
-  final TextEditingController _searchController = TextEditingController();
 
   Masjid? get _selectedMasjid {
     for (final m in _allMasjids) {
@@ -89,30 +113,16 @@ class _MasjidTimingsScreenState extends State<MasjidTimingsScreen> {
     _loadData();
   }
 
-  @override
-  void dispose() {
-    _searchController.dispose();
-    super.dispose();
-  }
-
-  void _applyFilter(String query) {
-    final q = query.toLowerCase();
-    _filteredMasjids = _allMasjids.where((m) {
-      return m.name.toLowerCase().contains(q) ||
-          m.address.toLowerCase().contains(q);
-    }).toList();
-  }
-
   Future<void> _loadData({int? selectId}) async {
     // A masjid that was just added or edited counts as the most recent one.
     if (selectId != null) await MasjidRecents.markOpened(selectId);
 
-    final masjids =
-        await MasjidRecents.sorted(await MasjidQueries.getAllMasjids());
+    final masjids = await MasjidRecents.sorted(
+      await MasjidQueries.getAllMasjids(),
+    );
     if (!mounted) return;
     setState(() {
       _allMasjids = masjids;
-      _applyFilter(_searchController.text);
 
       final wanted = selectId ?? _selectedId;
       if (masjids.any((m) => m.id == wanted)) {
@@ -127,23 +137,17 @@ class _MasjidTimingsScreenState extends State<MasjidTimingsScreen> {
     AlertScheduler.rescheduleAll();
   }
 
-  void _onSearchChanged(String query) {
-    setState(() {
-      _applyFilter(query);
-      if (_filteredMasjids.isNotEmpty &&
-          !_filteredMasjids.any((m) => m.id == _selectedId)) {
-        _selectedId = _filteredMasjids.first.id;
-      }
-    });
+  Future<void> _select(Masjid masjid) async {
+    setState(() => _selectedId = masjid.id);
+    if (masjid.id != null) await MasjidRecents.markOpened(masjid.id!);
   }
 
   void _openAlarms() {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => const NotificationSettingsScreen(
-          focusType: AlertTypeIds.jamaat,
-        ),
+        builder: (_) =>
+            const NotificationSettingsScreen(focusType: AlertTypeIds.jamaat),
       ),
     );
   }
@@ -187,7 +191,7 @@ class _MasjidTimingsScreenState extends State<MasjidTimingsScreen> {
         content: Text(
           '"${masjid.name}" and its jamaat times will be removed.',
           style: const TextStyle(
-            color: Color(0xFF3A3A3A),
+            color: Color(0xFF3D4A49),
             fontWeight: FontWeight.w600,
             height: 1.4,
             fontFamily: 'Inter',
@@ -229,13 +233,32 @@ class _MasjidTimingsScreenState extends State<MasjidTimingsScreen> {
 
   // ---------- Styling pieces ----------
 
+  static const TextStyle _nameStyle = TextStyle(
+    fontSize: 17,
+    fontWeight: FontWeight.bold,
+    color: _textDark,
+    fontFamily: 'Inter',
+  );
+
+  static const TextStyle _subStyle = TextStyle(
+    fontSize: 13.5,
+    fontWeight: FontWeight.w600,
+    color: Color(0xFF5C6A68),
+    fontFamily: 'Inter',
+  );
+
+  static const TextStyle _sectionStyle = TextStyle(
+    fontSize: 17,
+    fontWeight: FontWeight.w700,
+    color: Color(0xFF1E2A29),
+    fontFamily: 'Inter',
+  );
+
   /// White rounded card with the app's soft shadow.
   Widget _card({
     required Widget child,
     EdgeInsets? padding,
     EdgeInsets? margin,
-    Color? color,
-    Border? border,
   }) {
     return Container(
       width: double.infinity,
@@ -243,16 +266,9 @@ class _MasjidTimingsScreenState extends State<MasjidTimingsScreen> {
       padding:
           padding ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: color ?? Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: border,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 15,
-            offset: const Offset(0, 5),
-          ),
-        ],
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(kCardRadius),
+        boxShadow: kCardShadow,
       ),
       child: child,
     );
@@ -264,7 +280,7 @@ class _MasjidTimingsScreenState extends State<MasjidTimingsScreen> {
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: const BoxDecoration(color: _cream, shape: BoxShape.circle),
+      decoration: const BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.all(Radius.circular(14))),
       child: _iconWidget(icon, size: size * 0.55, color: _brown),
     );
   }
@@ -288,73 +304,81 @@ class _MasjidTimingsScreenState extends State<MasjidTimingsScreen> {
     );
   }
 
+  /// Small section heading above a card.
+  Widget _section(String text) => Padding(
+    padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
+    child: Text(text, style: _sectionStyle),
+  );
+
   // ---------- Screen ----------
 
   @override
   Widget build(BuildContext context) {
     final hasMasjids = _allMasjids.isNotEmpty;
+    final selected = _selectedMasjid;
 
     return Scaffold(
       backgroundColor: _cream,
       appBar: AppBar(
-        title: const Text(
-          'Masjid & Jamaat Timings',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
+        title: const Text('Jamaat Times'),
         centerTitle: true,
-        backgroundColor: _teal,
-        foregroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
         titleTextStyle: const TextStyle(
-          color: Colors.white,
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
+          color: AppColors.textDark,
+          fontSize: 19,
+          fontWeight: FontWeight.w700,
           fontFamily: 'Inter',
         ),
         leading: IconButton(
-          icon: _iconWidget(_backIcon, size: 24, color: Colors.white),
+          icon: _iconWidget(_backIcon, size: 24, color: AppColors.textDark),
           tooltip: 'Back',
           onPressed: () => Navigator.maybePop(context),
         ),
         actions: [
           IconButton(
-            icon: _iconWidget(_alarmIcon, size: 24, color: Colors.white),
+            icon: _iconWidget(_alarmIcon, size: 24, color: AppColors.textDark),
             tooltip: 'Alarms',
             onPressed: _openAlarms,
           ),
+          // Adding, editing and removing masjids live here, out of the way.
+          PopupMenuButton<String>(
+            tooltip: 'More',
+            icon: const Icon(Icons.more_vert, color: AppColors.textDark),
+            onSelected: (v) {
+              switch (v) {
+                case 'add':
+                  _openForm();
+                case 'edit':
+                  if (selected != null) _openForm(masjid: selected);
+                case 'remove':
+                  if (selected != null) _confirmDelete(selected);
+              }
+            },
+            itemBuilder: (_) => [
+              const PopupMenuItem(value: 'add', child: Text('Add masjid')),
+              if (selected != null) ...[
+                const PopupMenuItem(value: 'edit', child: Text('Edit masjid')),
+                const PopupMenuItem(
+                  value: 'remove',
+                  child: Text('Remove masjid', style: TextStyle(color: _red)),
+                ),
+              ],
+            ],
+          ),
         ],
       ),
-      bottomNavigationBar: (!_isLoading && hasMasjids)
-          ? SafeArea(
-              child: Center(
-                heightFactor: 1, // shrink to the button's height
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 700),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                    child: SizedBox(
-                      width: double.infinity,
-                      height: 50,
-                      child: _filledButton('Add masjid', () => _openForm()),
-                    ),
-                  ),
-                ),
-              ),
-            )
-          : null,
       body: _isLoading
           ? const Center(child: CircularProgressIndicator(color: _teal))
           : !hasMasjids
-              ? _buildEmptyState()
-              : Align(
-                  alignment: Alignment.topCenter,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 700),
-                    child: _buildContent(),
-                  ),
-                ),
+          ? _buildEmptyState()
+          : Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 700),
+                child: _buildContent(),
+              ),
+            ),
     );
   }
 
@@ -387,7 +411,7 @@ class _MasjidTimingsScreenState extends State<MasjidTimingsScreen> {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF3A3A3A),
+                    color: Color(0xFF3D4A49),
                     height: 1.4,
                     fontFamily: 'Inter',
                   ),
@@ -404,214 +428,141 @@ class _MasjidTimingsScreenState extends State<MasjidTimingsScreen> {
 
   Widget _buildContent() {
     final selected = _selectedMasjid;
+    if (selected == null) return const SizedBox.shrink();
 
-    return Column(
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       children: [
-        // Search bar
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.08),
-                  blurRadius: 15,
-                  offset: const Offset(0, 5),
-                ),
+        _buildMasjidCard(selected),
+        _section('Daily Jamaat'),
+        _card(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Column(
+            children: [
+              for (var i = 0; i < 5; i++) ...[
+                if (i > 0) const Divider(height: 1, indent: 16, endIndent: 16),
+                _buildTimeRow(selected, i),
               ],
-            ),
-            child: TextField(
-              controller: _searchController,
-              onChanged: _onSearchChanged,
-              cursorColor: _teal,
-              style: const TextStyle(
-                color: _textDark,
-                fontWeight: FontWeight.w600,
-                fontFamily: 'Inter',
-              ),
-              decoration: InputDecoration(
-                hintText: 'Search masjid by name or address...',
-                hintStyle: const TextStyle(
-                  color: Colors.black38,
-                  fontWeight: FontWeight.w600,
-                  fontFamily: 'Inter',
-                ),
-                prefixIcon: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: _iconWidget(_searchIcon, size: 22, color: _brown),
-                ),
-                contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(20),
-                  borderSide: BorderSide.none,
-                ),
-              ),
+            ],
+          ),
+        ),
+        _section('Friday'),
+        _card(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: _buildTimeRow(selected, 5),
+        ),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(6, 4, 6, 0),
+          child: Text(
+            'Tap a time to change it. Jamaat times can change, so confirm '
+            'with the masjid.',
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF7E8C8A),
+              height: 1.4,
+              fontFamily: 'Inter',
             ),
           ),
         ),
-
-        // Masjid selector
-        SizedBox(
-          height: 52,
-          child: _filteredMasjids.isEmpty
-              ? const Center(
-                  child: Text(
-                    'No masjid found matching your search.',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF3A3A3A),
-                      fontFamily: 'Inter',
-                    ),
-                  ),
-                )
-              : ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  itemCount: _filteredMasjids.length,
-                  itemBuilder: (context, index) {
-                    final masjid = _filteredMasjids[index];
-                    final isSelected = masjid.id == _selectedId;
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 6,
-                      ),
-                      child: ChoiceChip(
-                        label: Text(masjid.name),
-                        selected: isSelected,
-                        showCheckmark: false,
-                        selectedColor: _teal,
-                        backgroundColor: Colors.white,
-                        side: BorderSide(
-                          color: isSelected ? _teal : Colors.black12,
-                        ),
-                        labelStyle: TextStyle(
-                          color: isSelected ? Colors.white : _teal,
-                          fontWeight: FontWeight.w600,
-                          fontFamily: 'Inter',
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        onSelected: (_) async {
-                          setState(() => _selectedId = masjid.id);
-                          if (masjid.id != null) {
-                            await MasjidRecents.markOpened(masjid.id!);
-                          }
-                        },
-                      ),
-                    );
-                  },
-                ),
-        ),
-
-        // Selected masjid header with edit / remove
-        if (selected != null)
-          _card(
-            margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
-            child: Row(
-              children: [
-                _badge(_mosqueIcon, size: 48),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        selected.name,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: _textDark,
-                          fontFamily: 'Inter',
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        selected.address,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF3A3A3A),
-                          fontFamily: 'Inter',
-                        ),
-                      ),
-                      if (selected.mapsUrl != null) ...[
-                        const SizedBox(height: 6),
-                        InkWell(
-                          borderRadius: BorderRadius.circular(8),
-                          onTap: () => _openMap(selected.mapsUrl!),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 2),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                _iconWidget(_mapIcon, size: 16, color: _teal),
-                                const SizedBox(width: 4),
-                                const Text(
-                                  'Open in Google Maps',
-                                  style: TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: _teal,
-                                    decoration: TextDecoration.underline,
-                                    decorationColor: _teal,
-                                    fontFamily: 'Inter',
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                IconButton(
-                  icon: _iconWidget(_editIcon, size: 24, color: _teal),
-                  tooltip: 'Edit masjid',
-                  onPressed: () => _openForm(masjid: selected),
-                ),
-                IconButton(
-                  icon: _iconWidget(_deleteIcon, size: 24, color: _red),
-                  tooltip: 'Remove masjid',
-                  onPressed: () => _confirmDelete(selected),
-                ),
-              ],
-            ),
-          ),
-
-        // Jamaat times
-        if (selected != null)
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              children: [
-                if (selected.isEstimated) _buildEstimatedNotice(),
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(6, 0, 6, 10),
-                  child: Text(
-                    'Tap a time to change it.',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF7A7A7A),
-                      fontFamily: 'Inter',
-                    ),
-                  ),
-                ),
-                for (var i = 0; i < 5; i++) _buildPrayerCard(selected, i),
-                const SizedBox(height: 8),
-                _buildJumuahCard(selected),
-              ],
-            ),
-          ),
       ],
     );
+  }
+
+  /// The selected masjid, with its map link and a button to pick another.
+  Widget _buildMasjidCard(Masjid m) {
+    return _card(
+      padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _badge(_mosqueIcon, size: 46),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(m.name, style: _nameStyle),
+                const SizedBox(height: 2),
+                Text(m.address, style: _subStyle),
+                if (m.mapsUrl != null) ...[
+                  const SizedBox(height: 4),
+                  InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: () => _openMap(m.mapsUrl!),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _iconWidget(_mapIcon, size: 16, color: _teal),
+                          const SizedBox(width: 4),
+                          const Text(
+                            'Open in Google Maps',
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: _teal,
+                              fontFamily: 'Inter',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 6),
+          if (_allMasjids.length > 1)
+            OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: _teal,
+                side: const BorderSide(color: _teal),
+                minimumSize: const Size(48, 40),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                textStyle: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontFamily: 'Inter',
+                ),
+              ),
+              onPressed: _pickMasjid,
+              child: const Text('Change'),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Which area a masjid is in, from its address (for grouping the list).
+  static String _areaOf(Masjid m) {
+    final a = '${m.address} ${m.name}'.toLowerCase();
+    for (final area in const ['Ashulia', 'Uttara', 'Bashundhara']) {
+      if (a.contains(area.toLowerCase())) return area;
+    }
+    return 'Other';
+  }
+
+  /// A list of all masjids, grouped by area, with a search box.
+  Future<void> _pickMasjid() async {
+    final picked = await showModalBottomSheet<Masjid>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: _cream,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => _MasjidPicker(
+        masjids: _allMasjids,
+        selectedId: _selectedId,
+        areaOf: _areaOf,
+      ),
+    );
+    if (picked != null && mounted) await _select(picked);
   }
 
   /// Opens the masjid in Google Maps (app if installed, else the browser).
@@ -619,44 +570,16 @@ class _MasjidTimingsScreenState extends State<MasjidTimingsScreen> {
     final messenger = ScaffoldMessenger.of(context);
     var opened = false;
     try {
-      opened = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+      opened = await launchUrl(
+        Uri.parse(url),
+        mode: LaunchMode.externalApplication,
+      );
     } catch (_) {}
     if (!opened) {
       messenger.showSnackBar(
         const SnackBar(content: Text("Couldn't open Google Maps")),
       );
     }
-  }
-
-  /// Shown above the times while they are estimates, not the masjid's own.
-  Widget _buildEstimatedNotice() {
-    return _card(
-      color: const Color(0xFFFFF6E5),
-      border: Border.all(color: const Color(0xFFE8C77E)),
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _iconWidget(_infoIcon, size: 20, color: _brown),
-          const SizedBox(width: 10),
-          const Expanded(
-            child: Text(
-              'Times marked Estimated are not the masjid\'s own: daily '
-              'times are set a few minutes after today\'s calculated prayer '
-              'times, and Jumu\'ah uses a common Dhaka time. Please confirm '
-              'with the masjid, then tap a time to set the real one.',
-              style: TextStyle(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF5A4A2A),
-                height: 1.4,
-                fontFamily: 'Inter',
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 
   /// Change one jamaat time straight from the list (no need for the form).
@@ -674,160 +597,344 @@ class _MasjidTimingsScreenState extends State<MasjidTimingsScreen> {
     );
     if (picked == null || !mounted) return;
 
-    await MasjidQueries.updateMasjid(m.withUserTime(slot, Masjid.encode(picked)));
+    await MasjidQueries.updateMasjid(
+      m.withUserTime(slot, Masjid.encode(picked)),
+    );
     if (!mounted) return;
     final label = picked.format(context);
     await _loadData(selectId: m.id); // also reschedules the alarms
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$name jamaat set to $label')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('$name jamaat set to $label')));
   }
 
-  /// Small amber "Estimated" tag for times the user hasn't confirmed.
-  Widget _estimatedTag() {
-    return Container(
-      margin: const EdgeInsets.only(top: 3),
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFF0CC),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: const Text(
-        'Estimated',
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          color: Color(0xFF8A6A1F),
-          fontFamily: 'Inter',
+  /// One row: the prayer's name on the left, its jamaat time on the right.
+  /// Tapping it changes the time. Slot 5 is Jumu'ah.
+  Widget _buildTimeRow(Masjid m, int slot) {
+    final name = slot == 5 ? "Jumu'ah" : Masjid.slots[slot];
+    final time = m.timeForSlot(slot);
+
+    return Semantics(
+      button: true,
+      label: time == null ? 'Add $name time' : 'Change $name jamaat time',
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => _editTime(m, slot),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 56),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            child: Row(
+              children: [
+                if (slot == 5) ...[
+                  _iconWidget(_jumuahIcon, size: 22, color: _brown),
+                  const SizedBox(width: 10),
+                ],
+                Expanded(
+                  child: Text(
+                    name,
+                    style: const TextStyle(
+                      fontSize: 16.5,
+                      fontWeight: FontWeight.w700,
+                      color: _textDark,
+                      fontFamily: 'Inter',
+                    ),
+                  ),
+                ),
+                Text(
+                  time == null
+                      ? 'Add time'
+                      : Masjid.decode(time).format(context),
+                  style: _timeStyle,
+                ),
+                const SizedBox(width: 8),
+                _iconWidget(
+                  _editIcon,
+                  size: 16,
+                  color: _teal.withValues(alpha: 0.7),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
+}
 
-  /// The teal "Jamaat: 5:30 AM" pill with a pencil, or "Add time".
-  Widget _timePill(String? time24) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
-      decoration: BoxDecoration(
-        color: _teal.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+/// Bottom sheet listing the masjids by area, with a search box.
+class _MasjidPicker extends StatefulWidget {
+  const _MasjidPicker({
+    required this.masjids,
+    required this.selectedId,
+    required this.areaOf,
+  });
+
+  final List<Masjid> masjids;
+  final int? selectedId;
+  final String Function(Masjid) areaOf;
+
+  @override
+  State<_MasjidPicker> createState() => _MasjidPickerState();
+}
+
+class _MasjidPickerState extends State<_MasjidPicker> {
+  // Areas in a fixed order, so the tabs never move around.
+  static const List<String> _areaOrder = [
+    'Ashulia',
+    'Uttara',
+    'Bashundhara',
+    'Other',
+  ];
+  static const String _all = 'All';
+
+  String _query = '';
+  late String _area;
+
+  @override
+  void initState() {
+    super.initState();
+    // Open on the area of the masjid that is selected now.
+    final current = widget.masjids.where((m) => m.id == widget.selectedId);
+    _area = current.isEmpty ? _all : widget.areaOf(current.first);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final q = _query.trim().toLowerCase();
+    final searching = q.isNotEmpty;
+
+    // How many masjids each area has (for the tab labels).
+    final counts = <String, int>{};
+    for (final m in widget.masjids) {
+      counts.update(widget.areaOf(m), (n) => n + 1, ifAbsent: () => 1);
+    }
+    final areas = [
+      for (final a in _areaOrder)
+        if ((counts[a] ?? 0) > 0) a,
+    ];
+
+    // A search looks through every area; otherwise only the chosen tab.
+    final shown =
+        widget.masjids.where((m) {
+          if (searching) {
+            return m.name.toLowerCase().contains(q) ||
+                m.address.toLowerCase().contains(q);
+          }
+          return _area == _all || widget.areaOf(m) == _area;
+        }).toList()..sort(
+          (x, y) => x.name.toLowerCase().compareTo(y.name.toLowerCase()),
+        );
+
+    final groups = <String, List<Masjid>>{
+      for (final a in areas) a: [],
+    };
+    for (final m in shown) {
+      groups[widget.areaOf(m)]!.add(m);
+    }
+    groups.removeWhere((_, list) => list.isEmpty);
+
+    return DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.8,
+      minChildSize: 0.4,
+      maxChildSize: 0.95,
+      builder: (context, scroll) => Column(
         children: [
-          if (time24 != null) ...[
-            const Text(
-              'Jamaat: ',
-              style: TextStyle(
-                fontSize: 14,
-                color: _teal,
-                fontWeight: FontWeight.w600,
-                fontFamily: 'Inter',
+          const SizedBox(height: 10),
+          const NurSheetHandle(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
+            child: Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Choose a masjid',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: _textDark,
+                      fontFamily: 'Inter',
+                    ),
+                  ),
+                ),
+                Text(
+                  '${widget.masjids.length} masjids',
+                  style: _MasjidTimingsScreenState._subStyle,
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+            child: TextField(
+              onChanged: (v) => setState(() => _query = v),
+              cursorColor: _teal,
+              decoration: InputDecoration(
+                hintText: 'Search all masjids',
+                filled: true,
+                fillColor: Colors.white,
+                prefixIcon: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: _iconWidget(_searchIcon, size: 20, color: _brown),
+                ),
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide.none,
+                ),
               ),
             ),
-            Text(Masjid.decode(time24).format(context), style: _timeStyle),
-          ] else
-            const Text(
-              'Add time',
-              style: TextStyle(
-                fontSize: 14,
-                color: _teal,
-                fontWeight: FontWeight.w700,
-                fontFamily: 'Inter',
+          ),
+          // Area tabs (hidden while searching, since search covers all)
+          if (!searching)
+            SizedBox(
+              height: 40,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                children: [
+                  for (final a in [...areas, _all])
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: _areaChip(
+                        a,
+                        a == _all ? widget.masjids.length : counts[a]!,
+                      ),
+                    ),
+                ],
               ),
             ),
-          const SizedBox(width: 6),
-          _iconWidget(_editIcon, size: 16, color: _teal),
+          const SizedBox(height: 6),
+          Expanded(
+            child: shown.isEmpty
+                ? const Center(
+                    child: Text(
+                      'No masjid found.',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF5C6A68),
+                        fontFamily: 'Inter',
+                      ),
+                    ),
+                  )
+                : ListView(
+                    controller: scroll,
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                    children: [
+                      for (final g in groups.entries) ...[
+                        // Area heading only when more than one area shows
+                        if (groups.length > 1)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(6, 10, 6, 8),
+                            child: Text(
+                              g.key,
+                              style: _MasjidTimingsScreenState._sectionStyle,
+                            ),
+                          ),
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(kCardRadius),
+                            boxShadow: kCardShadow,
+                          ),
+                          child: Column(
+                            children: [
+                              for (var i = 0; i < g.value.length; i++) ...[
+                                if (i > 0)
+                                  const Divider(
+                                    height: 1,
+                                    indent: 16,
+                                    endIndent: 16,
+                                  ),
+                                _tile(g.value[i]),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildPrayerCard(Masjid m, int slot) {
-    final prayerName = Masjid.slots[slot];
-    final estimated = m.isSlotEstimated(slot);
-
-    return Semantics(
-      button: true,
-      label: 'Change $prayerName jamaat time',
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => _editTime(m, slot),
-        child: _card(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    prayerName,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: _textDark,
-                      fontFamily: 'Inter',
-                    ),
-                  ),
-                  if (estimated) _estimatedTag(),
-                ],
+  /// One area tab: teal when chosen, white otherwise.
+  Widget _areaChip(String area, int count) {
+    final selected = area == _area;
+    return Material(
+      color: selected ? _teal : Colors.white,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => setState(() => _area = area),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Center(
+            child: Text(
+              '$area  $count',
+              style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+                color: selected ? Colors.white : _textDark,
+                fontFamily: 'Inter',
               ),
-              _timePill(m.timeForSlot(slot)),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildJumuahCard(Masjid m) {
-    final estimated = m.jumuah != null && m.isSlotEstimated(5);
+  /// "Road 5/B, Block C, Bashundhara R/A, Dhaka" -> "Road 5/B, Block C,
+  /// Bashundhara R/A": the city is the same for all, so it is left out.
+  static String _shortAddress(String address) => address
+      .replaceAll(RegExp(r',\s*Dhaka( \d{4})?$'), '')
+      .replaceAll(RegExp(r',\s*Savar$'), '');
 
-    return Semantics(
-      button: true,
-      label: m.jumuah == null ? "Add Jumu'ah time" : "Change Jumu'ah time",
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => _editTime(m, 5),
-        child: _card(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+  Widget _tile(Masjid m) {
+    final selected = m.id == widget.selectedId;
+    return InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: () => Navigator.pop(context, m),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  _iconWidget(_jumuahIcon, size: 26, color: _brown),
-                  const SizedBox(width: 10),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        "Jumu'ah",
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: _textDark,
-                          fontFamily: 'Inter',
-                        ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      m.name,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: selected ? _teal : _textDark,
+                        fontFamily: 'Inter',
                       ),
-                      const Text(
-                        'Friday only',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: _teal,
-                          fontWeight: FontWeight.w600,
-                          fontFamily: 'Inter',
-                        ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      _shortAddress(m.address),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: _MasjidTimingsScreenState._subStyle.copyWith(
+                        fontSize: 12.5,
                       ),
-                      if (estimated) _estimatedTag(),
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
-              _timePill(m.jumuah),
+              if (selected) ...[
+                const SizedBox(width: 8),
+                _iconWidget(_checkIcon, size: 20, color: _teal),
+              ],
             ],
           ),
         ),

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
+import '../widgets/nur_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -6,16 +8,16 @@ import '../widgets/arabic_text.dart';
 import '../widgets/arabic_font_picker.dart';
 
 // Same palette as the other screens
-const Color _teal = Color(0xFF336B79);
-const Color _cream = Color(0xFFF7F4EB);
-const Color _brown = Color(0xFFA57D5C);
-const Color _textDark = Color(0xFF1F1F1F);
-const Color _textSoft = Color(0xFF3A3A3A);
+const Color _teal = Color(0xFF16968A);
+const Color _cream = Color(0xFFF4F8F7);
+const Color _brown = Color(0xFF16968A);
+const Color _textDark = Color(0xFF1E2A29);
+const Color _textSoft = Color(0xFF3D4A49);
 
 const TextStyle _headingStyle = TextStyle(
-  fontSize: 16,
-  fontWeight: FontWeight.bold,
-  color: _teal,
+  fontSize: 17,
+  fontWeight: FontWeight.w700,
+  color: Color(0xFF1E2A29),
   fontFamily: 'Inter',
 );
 
@@ -187,7 +189,7 @@ Widget collectionsGuidelineFooter([String text = collectionsGuidelineNote]) {
             style: const TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF6B6B6B),
+              color: Color(0xFF6E7C7A),
               height: 1.4,
               fontFamily: 'Inter',
             ),
@@ -208,14 +210,8 @@ class CollectionGuideScreen extends StatelessWidget {
 
   BoxDecoration get _cardDecoration => BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 15,
-            offset: const Offset(0, 5),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(kCardRadius),
+        boxShadow: kCardShadow,
       );
 
   bool get _hasArabic =>
@@ -225,15 +221,9 @@ class CollectionGuideScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: _teal,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.10),
-            blurRadius: 15,
-            offset: const Offset(0, 5),
-          ),
-        ],
+        gradient: kHeaderGradient,
+        borderRadius: BorderRadius.circular(kCardRadius),
+        boxShadow: kCardShadow,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -287,8 +277,8 @@ class CollectionGuideScreen extends StatelessWidget {
                   height: 34,
                   alignment: Alignment.center,
                   decoration: const BoxDecoration(
-                    color: _cream,
-                    shape: BoxShape.circle,
+                    color: AppColors.primaryLight,
+                    borderRadius: BorderRadius.all(Radius.circular(14)),
                   ),
                   child: Text(
                     '$number',
@@ -405,25 +395,23 @@ class CollectionGuideScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(guide.title, maxLines: 1, overflow: TextOverflow.ellipsis),
         centerTitle: true,
-        backgroundColor: _teal,
-        foregroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
         titleTextStyle: const TextStyle(
-          color: Colors.white,
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
+          color: AppColors.textDark,
+          fontSize: 19,
+          fontWeight: FontWeight.w700,
           fontFamily: 'Inter',
         ),
         leading: IconButton(
-          icon: _iconWidget(_backIcon, size: 24, color: Colors.white),
+          icon: _iconWidget(_backIcon, size: 24, color: AppColors.textDark),
           tooltip: 'Back',
           onPressed: () => Navigator.maybePop(context),
         ),
         actions: [
           if (_hasArabic)
             IconButton(
-              icon: _iconWidget(_fontIcon, size: 24, color: Colors.white),
+              icon: _iconWidget(_fontIcon, size: 24, color: AppColors.textDark),
               tooltip: 'Arabic font',
               onPressed: () => showArabicFontPicker(context),
             ),
@@ -434,7 +422,7 @@ class CollectionGuideScreen extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 700),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
             children: children,
           ),
         ),

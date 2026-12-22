@@ -1,13 +1,14 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 // Same palette as the other screens
-const Color _teal = Color(0xFF336B79);
-const Color _cream = Color(0xFFF7F4EB);
+const Color _teal = Color(0xFF16968A);
+const Color _cream = Color(0xFFF4F8F7);
 const Color _red = Color(0xFFC0392B);
-const Color _textDark = Color(0xFF1F1F1F);
+const Color _textDark = Color(0xFF1E2A29);
 
 const TextStyle _helpStyle = TextStyle(
   fontSize: 14,
@@ -19,7 +20,7 @@ const TextStyle _helpStyle = TextStyle(
 const TextStyle _captionStyle = TextStyle(
   fontSize: 12,
   fontWeight: FontWeight.w600,
-  color: Color(0xFF3A3A3A),
+  color: Color(0xFF3D4A49),
   fontFamily: 'Inter',
 );
 
@@ -262,7 +263,7 @@ class _AppTimePickerDialogState extends State<_AppTimePickerDialog> {
           height: 80,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: selected ? _teal : _cream,
+            color: selected ? _teal : AppColors.primaryLight,
             borderRadius: BorderRadius.circular(16),
           ),
           child: Text(

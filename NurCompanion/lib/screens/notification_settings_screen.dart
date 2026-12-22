@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
+import '../widgets/nur_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:geolocator/geolocator.dart';
 import '../notifications/alert_scheduler.dart';
@@ -10,10 +12,10 @@ import '../db/masjid_queries.dart';
 import '../models/masjid_model.dart';
 
 // Same palette as the dashboard
-const Color _teal = Color(0xFF336B79);
-const Color _cream = Color(0xFFF7F4EB);
-const Color _brown = Color(0xFFA57D5C);
-const Color _textDark = Color(0xFF1F1F1F);
+const Color _teal = Color(0xFF16968A);
+const Color _cream = Color(0xFFF4F8F7);
+const Color _brown = Color(0xFF16968A);
+const Color _textDark = Color(0xFF1E2A29);
 
 const TextStyle _titleStyle = TextStyle(
   fontSize: 16,
@@ -314,7 +316,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
       width: 44,
       height: 44,
       alignment: Alignment.center,
-      decoration: const BoxDecoration(color: _cream, shape: BoxShape.circle),
+      decoration: const BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.all(Radius.circular(14))),
       child: t.svg != null
           ? SvgPicture.asset(
               t.svg!,
@@ -331,18 +333,12 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 15,
-            offset: const Offset(0, 5),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(kCardRadius),
+        boxShadow: kCardShadow,
       ),
       child: Material(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(kCardRadius),
         clipBehavior: Clip.antiAlias,
         child: child,
       ),
@@ -393,7 +389,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
           style: const TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 16,
-            color: Colors.black87,
+            color: AppColors.textDark,
             fontFamily: 'Inter',
           ),
         ),
@@ -403,7 +399,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
             fontSize: 12,
             fontFamily: 'Inter',
             fontWeight: onCount == 0 ? FontWeight.normal : FontWeight.w600,
-            color: onCount == 0 ? const Color(0xFF7A7A7A) : _teal,
+            color: onCount == 0 ? const Color(0xFF7E8C8A) : _teal,
           ),
         ),
         children: [
@@ -415,7 +411,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                 child: Text(
                   note,
                   style: TextStyle(
-                    color: const Color(0xFF6B6B6B),
+                    color: const Color(0xFF6E7C7A),
                     fontSize: 13,
                     fontFamily: 'Inter',
                   ),
@@ -505,7 +501,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                               ? Icons.radio_button_checked
                               : Icons.radio_button_off,
                           color:
-                              m.id == _alarmMasjid?.id ? _teal : const Color(0xFF7A7A7A),
+                              m.id == _alarmMasjid?.id ? _teal : const Color(0xFF7E8C8A),
                         ),
                         title: Text(m.name, style: _masjidNameStyle),
                         subtitle: Text(m.address, style: _masjidSubStyle),
@@ -664,7 +660,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
               note,
               style: _theme.textTheme.bodySmall?.copyWith(
                     color:
-                        disabled ? Colors.orange.shade900 : const Color(0xFF6B6B6B),
+                        disabled ? Colors.orange.shade900 : const Color(0xFF6E7C7A),
                     fontWeight: disabled ? FontWeight.w600 : null,
                   ),
             ),
@@ -795,8 +791,8 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
         collapsedShape: Border(),
         iconColor: _teal,
         collapsedIconColor: _brown,
-        textColor: Colors.black87,
-        collapsedTextColor: Colors.black87,
+        textColor: AppColors.textDark,
+        collapsedTextColor: AppColors.textDark,
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
@@ -817,8 +813,6 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
         appBar: AppBar(
           title: const Text('Alarms & Notifications'),
           centerTitle: true,
-          backgroundColor: _teal,
-          foregroundColor: Colors.white,
           elevation: 0,
           scrolledUnderElevation: 0,
           leading: IconButton(
@@ -826,15 +820,15 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
               'assets/icons/back.svg',
               width: 24,
               height: 24,
-              colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+              colorFilter: const ColorFilter.mode(AppColors.textDark, BlendMode.srcIn),
             ),
             tooltip: 'Back',
             onPressed: () => Navigator.maybePop(context),
           ),
           titleTextStyle: const TextStyle(
-            color: Colors.white,
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
+            color: AppColors.textDark,
+            fontSize: 19,
+            fontWeight: FontWeight.w700,
             fontFamily: 'Inter',
           ),
         ),
@@ -845,16 +839,16 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 700),
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                     children: [
                       const Padding(
                         padding: EdgeInsets.fromLTRB(8, 8, 4, 12),
                         child: Text(
                           'Prayer Times',
                           style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: _teal,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF1E2A29),
                             fontFamily: 'Inter',
                           ),
                         ),
@@ -866,9 +860,9 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                         child: Text(
                           'Sehri & Iftar',
                           style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: _teal,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF1E2A29),
                             fontFamily: 'Inter',
                           ),
                         ),

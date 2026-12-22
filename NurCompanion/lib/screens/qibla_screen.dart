@@ -1,16 +1,18 @@
 import 'dart:math' as math;
 import 'package:adhan_dart/adhan_dart.dart';
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 import 'package:flutter_compass/flutter_compass.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../widgets/nur_ui.dart';
 
 // Same palette as the dashboard and notifications screen
-const Color _teal = Color(0xFF336B79);
-const Color _cream = Color(0xFFF7F4EB);
-const Color _brown = Color(0xFFA57D5C);
+const Color _teal = Color(0xFF16968A);
+const Color _cream = Color(0xFFF4F8F7);
+const Color _brown = Color(0xFF16968A);
 const Color _green = Color(0xFF3E8E5B);
-const Color _textDark = Color(0xFF1F1F1F);
+const Color _textDark = Color(0xFF1E2A29);
 
 const TextStyle _titleStyle = TextStyle(
   fontSize: 16,
@@ -29,7 +31,7 @@ const TextStyle _valueStyle = TextStyle(
 const TextStyle _captionStyle = TextStyle(
   fontSize: 13,
   fontWeight: FontWeight.w600,
-  color: Color(0xFF3A3A3A),
+  color: Color(0xFF3D4A49),
   fontFamily: 'Inter',
 );
 
@@ -42,6 +44,7 @@ class QiblaScreen extends StatefulWidget {
 
 class _QiblaScreenState extends State<QiblaScreen> {
   double? _qiblaBearing; // degrees clockwise from true north
+  double? _distanceKm; // straight-line distance to the Kaaba
   String? _error;
 
   // ---- Layout switch ----
@@ -94,13 +97,38 @@ class _QiblaScreenState extends State<QiblaScreen> {
       final position = await Geolocator.getCurrentPosition();
       final coordinates = Coordinates(position.latitude, position.longitude);
       final bearing = Qibla.qibla(coordinates);
+      final distance = _kmToKaaba(position.latitude, position.longitude);
 
       if (!mounted) return;
-      setState(() => _qiblaBearing = bearing);
+      setState(() {
+        _qiblaBearing = bearing;
+        _distanceKm = distance;
+      });
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = 'Could not get location: $e');
     }
+  }
+
+  /// Great-circle distance from a point to the Kaaba, in kilometres.
+  static double _kmToKaaba(double lat, double lng) {
+    const kaabaLat = 21.4225, kaabaLng = 39.8262, earthKm = 6371.0;
+    double rad(double d) => d * math.pi / 180;
+    final dLat = rad(kaabaLat - lat);
+    final dLng = rad(kaabaLng - lng);
+    final a = math.pow(math.sin(dLat / 2), 2) +
+        math.cos(rad(lat)) * math.cos(rad(kaabaLat)) * math.pow(math.sin(dLng / 2), 2);
+    return earthKm * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
+  }
+
+  String get _distanceText {
+    final km = _distanceKm;
+    if (km == null) return '--';
+    final whole = km.round().toString().replaceAllMapped(
+          RegExp(r'(\d)(?=(\d{3})+$)'),
+          (m) => '${m[1]},',
+        );
+    return '$whole km';
   }
 
   // ---------- Screen ----------
@@ -112,23 +140,21 @@ class _QiblaScreenState extends State<QiblaScreen> {
       appBar: AppBar(
         title: const Text('Qibla'),
         centerTitle: true,
-        backgroundColor: _teal,
-        foregroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
           icon: SvgPicture.asset(
             'assets/icons/back.svg',
             width: 24,
             height: 24,
-            colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+            colorFilter: const ColorFilter.mode(AppColors.textDark, BlendMode.srcIn),
           ),
           tooltip: 'Back',
           onPressed: () => Navigator.maybePop(context),
         ),
         titleTextStyle: const TextStyle(
-            color: Colors.white,
-            fontSize: 20,
-            fontWeight: FontWeight.w600,
+            color: AppColors.textDark,
+            fontSize: 19,
+            fontWeight: FontWeight.w700,
             fontFamily: 'Inter',
           ),
       ),
@@ -173,20 +199,18 @@ class _QiblaScreenState extends State<QiblaScreen> {
 
   /// White rounded card with the app's soft shadow.
   Widget _card({required Widget child, EdgeInsets? padding}) {
-    return Container(
+    return SizedBox(
       width: double.infinity,
-      padding: padding ?? const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 15,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
+      child: NurCard(padding: padding ?? const EdgeInsets.all(20), child: child),
+    );
+  }
+
+  /// Teal panel with the skyline that holds the compass, like the Home header.
+  Widget _tealPanel(Widget child) {
+    return NurHeaderBackground(
+      borderRadius: BorderRadius.circular(28),
+      skylineHeight: 60,
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 26),
       child: child,
     );
   }
@@ -222,7 +246,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
             // ---- Landscape: compass on the left, info on the right ----
             if (isLandscape && _sideBySideInLandscape) {
               // the pointer above the dial adds about 16% to the height
-              final fitHeight = (c.maxHeight - 32) / 1.16;
+              final fitHeight = (c.maxHeight - 100) / 1.16;
               final size = math.min(
                 math.min(fitHeight, c.maxWidth * 0.45),
                 maxDial,
@@ -233,7 +257,10 @@ class _QiblaScreenState extends State<QiblaScreen> {
                   Expanded(
                     flex: 5,
                     child: Center(
-                      child: _compassWithPointer(size, heading, qibla, color),
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: _tealPanel(_compassWithPointer(size, heading, qibla, color)),
+                      ),
                     ),
                   ),
                   Expanded(
@@ -260,20 +287,26 @@ class _QiblaScreenState extends State<QiblaScreen> {
             }
 
             // ---- Portrait (and landscape if side-by-side is off) ----
-            final size = math.min(c.maxWidth - 64, maxDial).clamp(200.0, maxDial);
+            final size = math.min(c.maxWidth - 96, maxDial).clamp(200.0, maxDial);
 
             return Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+                padding: const EdgeInsets.fromLTRB(kPagePadding, 16, kPagePadding, 24),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 600),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      _statusPill(aligned, color),
+                      _tealPanel(
+                        Column(
+                          children: [
+                            _statusPill(aligned, color, onTeal: true),
+                            const SizedBox(height: 16),
+                            _compassWithPointer(size, heading, qibla, color),
+                          ],
+                        ),
+                      ),
                       const SizedBox(height: 16),
-                      _compassWithPointer(size, heading, qibla, color),
-                      const SizedBox(height: 24),
                       _infoCard(heading, qibla),
                     ],
                   ),
@@ -289,22 +322,27 @@ class _QiblaScreenState extends State<QiblaScreen> {
   // ---------- Pieces ----------
 
   /// "Turn until..." / "You are facing the Qibla" message.
-  Widget _statusPill(bool aligned, Color color) {
+  Widget _statusPill(bool aligned, Color color, {bool onTeal = false}) {
+    // On the teal panel: see-through white, or solid white once aligned.
+    final fill = onTeal
+        ? Colors.white.withValues(alpha: aligned ? 1 : 0.18)
+        : color.withValues(alpha: 0.12);
+    final text = onTeal && !aligned ? Colors.white : color;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
+        color: fill,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
+        border: onTeal ? null : Border.all(color: color.withValues(alpha: 0.35)),
       ),
       child: Text(
         aligned ? 'You are facing the Qibla' : 'Turn until the mosque is at the top',
         textAlign: TextAlign.center,
         style: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-          color: color,
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+          color: text,
           fontFamily: 'Inter',
         ),
       ),
@@ -322,6 +360,8 @@ class _QiblaScreenState extends State<QiblaScreen> {
               Expanded(child: _stat('Heading', '${heading.toStringAsFixed(0)}°')),
               Container(width: 1, height: 44, color: Colors.black12),
               Expanded(child: _stat('Qibla', '${qibla.toStringAsFixed(0)}°')),
+              Container(width: 1, height: 44, color: Colors.black12),
+              Expanded(child: _stat('To Kaaba', _distanceText)),
             ],
           ),
           const SizedBox(height: 16),
@@ -348,7 +388,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
       children: [
         Text(label, style: _captionStyle),
         const SizedBox(height: 4),
-        Text(value, style: _valueStyle),
+        FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: _valueStyle)),
       ],
     );
   }
@@ -368,7 +408,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
         // fixed pointer showing where the phone is facing
         CustomPaint(
           size: Size(24 * s, 34 * s),
-          painter: _PointerPainter(color),
+          painter: const _PointerPainter(Colors.white),
         ),
         SizedBox(height: 8 * s),
         Container(
@@ -377,13 +417,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.10),
-                blurRadius: 15,
-                offset: const Offset(0, 5),
-              ),
-            ],
+            boxShadow: kCardShadow,
           ),
           child: Transform.rotate(
             angle: -heading * math.pi / 180,

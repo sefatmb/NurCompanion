@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
+import '../widgets/nur_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../widgets/app_bottom_nav.dart';
@@ -8,10 +10,10 @@ import 'names_of_allah_screen.dart';
 import 'hajj_umrah_screen.dart';
 
 // Same palette as the other screens
-const Color _teal = Color(0xFF336B79);
-const Color _cream = Color(0xFFF7F4EB);
-const Color _brown = Color(0xFFA57D5C);
-const Color _textDark = Color(0xFF1F1F1F);
+const Color _teal = Color(0xFF16968A);
+const Color _cream = Color(0xFFF4F8F7);
+const Color _brown = Color(0xFF16968A);
+const Color _textDark = Color(0xFF1E2A29);
 
 const TextStyle _titleStyle = TextStyle(
   fontSize: 17,
@@ -23,15 +25,15 @@ const TextStyle _titleStyle = TextStyle(
 const TextStyle _subtitleStyle = TextStyle(
   fontSize: 13.5,
   fontWeight: FontWeight.w600,
-  color: Color(0xFF6B6B6B),
+  color: Color(0xFF6E7C7A),
   height: 1.35,
   fontFamily: 'Inter',
 );
 
 const TextStyle _groupHeadingStyle = TextStyle(
-  fontSize: 16,
-  fontWeight: FontWeight.bold,
-  color: _teal,
+  fontSize: 17,
+  fontWeight: FontWeight.w700,
+  color: Color(0xFF1E2A29),
   fontFamily: 'Inter',
 );
 
@@ -81,18 +83,12 @@ class CollectionsScreen extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 15,
-            offset: const Offset(0, 5),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(kCardRadius),
+        boxShadow: kCardShadow,
       ),
       child: Material(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(kCardRadius),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -105,8 +101,8 @@ class CollectionsScreen extends StatelessWidget {
                   height: 48,
                   alignment: Alignment.center,
                   decoration: const BoxDecoration(
-                    color: _cream,
-                    shape: BoxShape.circle,
+                    color: AppColors.primaryLight,
+                    borderRadius: BorderRadius.all(Radius.circular(14)),
                   ),
                   child: _iconWidget(icon, size: 26, color: _brown),
                 ),
@@ -161,18 +157,16 @@ class CollectionsScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Collections'),
         centerTitle: true,
-        backgroundColor: _teal,
-        foregroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
         titleTextStyle: const TextStyle(
-          color: Colors.white,
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
+          color: AppColors.textDark,
+          fontSize: 19,
+          fontWeight: FontWeight.w700,
           fontFamily: 'Inter',
         ),
         leading: IconButton(
-          icon: _iconWidget(_backIcon, size: 24, color: Colors.white),
+          icon: _iconWidget(_backIcon, size: 24, color: AppColors.textDark),
           tooltip: 'Back',
           onPressed: () => Navigator.maybePop(context),
         ),

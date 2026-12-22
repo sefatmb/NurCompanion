@@ -1,14 +1,13 @@
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
+
 import '../data/nearby_masjids.dart';
 import '../models/masjid_model.dart';
-import '../services/prayer_settings.dart';
-import '../services/prayer_time_service.dart';
 import 'database_helper.dart';
 
 class MasjidQueries {
   static const String tableName = 'masjids';
-  static const int maxMasjids = 32;
+  static const int maxMasjids = 60;
 
   static bool _ready = false;
 
@@ -60,12 +59,17 @@ class MasjidQueries {
       };
       for (final e in extra.entries) {
         if (!now.contains(e.key)) {
-          await db.execute('ALTER TABLE $tableName ADD COLUMN ${e.key} ${e.value}');
+          await db.execute(
+            'ALTER TABLE $tableName ADD COLUMN ${e.key} ${e.value}',
+          );
         }
       }
 
       _ready = true; // set before adding masjids (insert uses _db too)
       await _addNearbyMasjidsOnce(db);
+      await _addReferenceMasjidOnce(db);
+      await _addSeedsOnce(db, _moreAddedKey, moreNearbyMasjids);
+      await _fillReferenceJumuahOnce(db);
     }
     return db;
   }
@@ -80,56 +84,107 @@ class MasjidQueries {
     final prefs = await SharedPreferences.getInstance();
     if (prefs.getBool(_nearbyAddedKey) ?? false) return;
 
-    final existing = (await db.query(tableName, columns: ['name']))
-        .map((r) => (r['name'] as String).toLowerCase())
-        .toSet();
-    final settings = await PrayerSettings.load();
-    final service = PrayerTimeService();
+    final existing = (await db.query(
+      tableName,
+      columns: ['name'],
+    )).map((r) => (r['name'] as String).toLowerCase()).toSet();
     var count = existing.length;
 
     for (final seed in nearbyMasjids) {
       if (count >= maxMasjids) break;
       if (existing.contains(seed.name.toLowerCase())) continue;
-      final masjid = _withEstimatedTimes(seed.toMasjid(), settings, service);
+      final masjid = withEstimatedTimes(seed.toMasjid());
       await db.insert(tableName, masjid.toMap()..remove('id'));
       count++;
     }
     await prefs.setBool(_nearbyAddedKey, true);
   }
 
-  /// "HH:mm" for [minutes] after the adhan. The adhan is first rounded up to
-  /// the whole minute, so an estimate is never before the adhan.
-  static String _jamaatAfter(DateTime adhan, int minutes) {
-    var t = DateTime(adhan.year, adhan.month, adhan.day, adhan.hour, adhan.minute);
-    if (adhan.isAfter(t)) t = t.add(const Duration(minutes: 1));
-    t = t.add(Duration(minutes: minutes));
-    return '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+  static const String _moreAddedKey = 'more_masjids_added_v1';
+
+  /// Adds a later list of masjids the first time only (skipping any with a
+  /// name already saved), so masjids the user removes don't come back.
+  static Future<void> _addSeedsOnce(
+    Database db,
+    String key,
+    List<NearbyMasjidSeed> seeds,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(key) ?? false) return;
+    final existing = (await db.query(
+      tableName,
+      columns: ['name'],
+    )).map((r) => (r['name'] as String).toLowerCase()).toSet();
+    var count = existing.length;
+    for (final seed in seeds) {
+      if (count >= maxMasjids) break;
+      if (existing.contains(seed.name.toLowerCase())) continue;
+      await db.insert(
+        tableName,
+        withEstimatedTimes(seed.toMasjid()).toMap()..remove('id'),
+      );
+      count++;
+    }
+    await prefs.setBool(key, true);
   }
 
-  /// Today's estimated jamaat times for a masjid with offsets and a location.
-  static Masjid _withEstimatedTimes(
-    Masjid m,
-    PrayerSettings settings,
-    PrayerTimeService service,
-  ) {
-    if (!m.isEstimated || m.latitude == null || m.longitude == null) return m;
-    final t = service.getTodayTimes(m.latitude!, m.longitude!, settings);
-    // Estimated slots follow today's prayer time; times the user set stay.
-    const keys = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+  static const String _referenceAddedKey = 'ashulia_masjid_added_v1';
+
+  /// Adds the Ashulia masjid (real times) the first time only.
+  static Future<void> _addReferenceMasjidOnce(Database db) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(_referenceAddedKey) ?? false) return;
+    final names = (await db.query(
+      tableName,
+      columns: ['name'],
+    )).map((r) => (r['name'] as String).toLowerCase()).toSet();
+    if (names.length < maxMasjids &&
+        !names.contains(referenceMasjidName.toLowerCase())) {
+      await db.insert(tableName, referenceMasjid().toMap()..remove('id'));
+    }
+    await prefs.setBool(_referenceAddedKey, true);
+  }
+
+  static const String _referenceJumuahKey = 'ashulia_jumuah_added_v1';
+
+  /// The Ashulia masjid was first added without a Jumu'ah time: add it once.
+  static Future<void> _fillReferenceJumuahOnce(Database db) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(_referenceJumuahKey) ?? false) return;
+    await db.update(
+      tableName,
+      {'jumuah': referenceJumuah},
+      where: 'LOWER(name) = ? AND jumuah IS NULL',
+      whereArgs: [referenceMasjidName.toLowerCase()],
+    );
+    await prefs.setBool(_referenceJumuahKey, true);
+  }
+
+  /// [hhmm] moved by [minutes].
+  static String _shift(String hhmm, int minutes) {
+    final p = hhmm.split(':');
+    final total =
+        (int.parse(p[0]) * 60 + int.parse(p[1]) + minutes) % (24 * 60);
+    final h = (total ~/ 60).toString().padLeft(2, '0');
+    final m = (total % 60).toString().padLeft(2, '0');
+    return '$h:$m';
+  }
+
+  /// The estimated jamaat times for a masjid: each estimated time is the
+  /// Ashulia masjid's time moved by one of the [estimateSteps] (the masjid's
+  /// offset picks which), and Jumu'ah is [referenceJumuah]. Times the user
+  /// set stay as they are.
+  static Masjid withEstimatedTimes(Masjid m) {
+    if (!m.isEstimated) return m;
     String slot(int i, String current) {
       final off = m.offsetFor(i);
       if (off == null) return current;
-      return _jamaatAfter(t[keys[i]]!, off.clamp(0, 5));
+      final steps = estimateSteps[i];
+      return _shift(referenceJamaat[i], steps[off.abs() % steps.length]);
     }
-    // Added before Jumu'ah times existed: fill in the estimated one.
-    String? jumuah;
-    if (m.jumuah == null && m.isSlotEstimated(5)) {
-      for (final seed in nearbyMasjids) {
-        if (seed.name.toLowerCase() == m.name.toLowerCase()) jumuah = seed.jumuah;
-      }
-    }
+
     return m.copyWithTimes(
-      jumuah: jumuah,
+      jumuah: m.isSlotEstimated(5) ? referenceJumuah : null,
       fajr: slot(0, m.fajr),
       dhuhr: slot(1, m.dhuhr),
       asr: slot(2, m.asr),
@@ -138,25 +193,28 @@ class MasjidQueries {
     );
   }
 
-  /// Brings estimated times up to date for today (prayer times move a little
-  /// every day) and saves any that changed.
+  /// Brings estimated times in line with the Ashulia masjid's times (they
+  /// change when those are updated) and saves any that changed.
   static Future<List<Masjid>> _refreshEstimates(
     Database db,
     List<Masjid> masjids,
   ) async {
     if (!masjids.any((m) => m.isEstimated)) return masjids;
-    final settings = await PrayerSettings.load();
-    final service = PrayerTimeService();
     final out = <Masjid>[];
     for (final m in masjids) {
-      final u = _withEstimatedTimes(m, settings, service);
+      final u = withEstimatedTimes(m);
       if (u.fajr != m.fajr ||
           u.dhuhr != m.dhuhr ||
           u.asr != m.asr ||
           u.maghrib != m.maghrib ||
           u.isha != m.isha ||
           u.jumuah != m.jumuah) {
-        await db.update(tableName, u.toMap(), where: 'id = ?', whereArgs: [u.id]);
+        await db.update(
+          tableName,
+          u.toMap(),
+          where: 'id = ?',
+          whereArgs: [u.id],
+        );
       }
       out.add(u);
     }

@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
+import '../widgets/nur_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../db/masjid_queries.dart';
 import '../models/masjid_model.dart';
 import '../widgets/app_time_picker.dart';
 
 // Same palette as the other screens
-const Color _teal = Color(0xFF336B79);
-const Color _cream = Color(0xFFF7F4EB);
-const Color _brown = Color(0xFFA57D5C);
+const Color _teal = Color(0xFF16968A);
+const Color _cream = Color(0xFFF4F8F7);
+const Color _brown = Color(0xFF16968A);
 const Color _red = Color(0xFFC0392B);
-const Color _textDark = Color(0xFF1F1F1F);
+const Color _textDark = Color(0xFF1E2A29);
 
 const TextStyle _titleStyle = TextStyle(
   fontSize: 16,
@@ -19,16 +21,16 @@ const TextStyle _titleStyle = TextStyle(
 );
 
 const TextStyle _headingStyle = TextStyle(
-  fontSize: 18,
-  fontWeight: FontWeight.bold,
-  color: _teal,
+  fontSize: 17,
+  fontWeight: FontWeight.w700,
+  color: Color(0xFF1E2A29),
   fontFamily: 'Inter',
 );
 
 const TextStyle _hintStyle = TextStyle(
   fontSize: 14,
   fontWeight: FontWeight.w600,
-  color: Color(0xFF3A3A3A),
+  color: Color(0xFF3D4A49),
   height: 1.4,
   fontFamily: 'Inter',
 );
@@ -172,7 +174,7 @@ class _MasjidFormScreenState extends State<MasjidFormScreen> {
     ];
 
     // Times the user changed here are theirs; untouched estimated times stay
-    // estimated (and keep updating every day).
+    // estimated (and keep following the Ashulia masjid's times).
     String? offsets;
     final old = widget.masjid;
     if (old != null && old.isEstimated) {
@@ -234,7 +236,7 @@ class _MasjidFormScreenState extends State<MasjidFormScreen> {
       width: 40,
       height: 40,
       alignment: Alignment.center,
-      decoration: const BoxDecoration(color: _cream, shape: BoxShape.circle),
+      decoration: const BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.all(Radius.circular(14))),
       child: _iconWidget(icon, size: 22, color: _brown),
     );
   }
@@ -327,13 +329,7 @@ class _MasjidFormScreenState extends State<MasjidFormScreen> {
                 color: hasError ? _red : Colors.transparent,
                 width: 1.5,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.08),
-                  blurRadius: 15,
-                  offset: const Offset(0, 5),
-                ),
-              ],
+              boxShadow: kCardShadow,
             ),
             child: Row(
               children: [
@@ -383,18 +379,16 @@ class _MasjidFormScreenState extends State<MasjidFormScreen> {
       appBar: AppBar(
         title: Text(_isEditing ? 'Edit Masjid' : 'Add Masjid'),
         centerTitle: true,
-        backgroundColor: _teal,
-        foregroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
         titleTextStyle: const TextStyle(
-          color: Colors.white,
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
+          color: AppColors.textDark,
+          fontSize: 19,
+          fontWeight: FontWeight.w700,
           fontFamily: 'Inter',
         ),
         leading: IconButton(
-          icon: _iconWidget(_backIcon, size: 24, color: Colors.white),
+          icon: _iconWidget(_backIcon, size: 24, color: AppColors.textDark),
           tooltip: 'Back',
           onPressed: () => Navigator.maybePop(context),
         ),

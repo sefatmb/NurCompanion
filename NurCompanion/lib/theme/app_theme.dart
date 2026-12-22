@@ -4,22 +4,35 @@ import 'package:flutter/material.dart';
 /// (The name under the launcher icon is android:label in AndroidManifest.xml.)
 const String kAppName = 'NurCompanion';
 
-/// The colours used across the app. Screens keep their own copies of these
-/// values; they all match this list.
+/// The colours used across the app. Every screen uses these same values,
+/// so the whole app reads as one design.
 class AppColors {
   AppColors._();
 
-  static const Color teal = Color(0xFF336B79); // primary: app bars, buttons
-  static const Color tealDark = Color(0xFF24505B); // snackbars, pressed states
-  static const Color cream = Color(0xFFF7F4EB); // page background
-  static const Color brown = Color(0xFFA57D5C); // icons in badges, accents
+  static const Color primary = Color(0xFF16968A); // teal-green: headers, buttons, tiles
+  static const Color primaryDark = Color(0xFF0E7268); // pressed states, snackbars
+  static const Color primaryLight = Color(0xFFE2F3F1); // icon circles, soft highlights
+  static const Color background = Color(0xFFF4F8F7); // page background
+  static const Color surface = Colors.white; // cards, sheets, top bars
   static const Color green = Color(0xFF3E8E5B); // completed states
   static const Color red = Color(0xFFC0392B); // delete / errors
-  static const Color textDark = Color(0xFF1F1F1F);
-  static const Color textSoft = Color(0xFF3A3A3A);
-  static const Color textMuted = Color(0xFF7A7A7A); // hints, inactive tabs
+  static const Color textDark = Color(0xFF1E2A29);
+  static const Color textSoft = Color(0xFF3D4A49);
+  static const Color textMuted = Color(0xFF7E8C8A); // hints, inactive tabs
   static const Color divider = Color(0x14000000);
+
+  // Older names, kept so nothing breaks.
+  static const Color teal = primary;
+  static const Color tealDark = primaryDark;
+  static const Color cream = background;
+  static const Color brown = primary;
 }
+
+/// Corner radius used by every card, so all pages line up.
+const double kCardRadius = 20;
+
+/// Space between the screen edge and the content on every page.
+const double kPagePadding = 16;
 
 const String _font = 'Inter';
 
@@ -33,7 +46,7 @@ ThemeData buildAppTheme() {
   ).copyWith(
     primary: AppColors.teal,
     onPrimary: Colors.white,
-    secondary: AppColors.brown,
+    secondary: AppColors.primary,
     onSecondary: Colors.white,
     error: AppColors.red,
     surface: Colors.white,
@@ -43,9 +56,9 @@ ThemeData buildAppTheme() {
 
   const titleStyle = TextStyle(
     fontFamily: _font,
-    fontSize: 20,
-    fontWeight: FontWeight.w600,
-    color: Colors.white,
+    fontSize: 19,
+    fontWeight: FontWeight.w700,
+    color: AppColors.textDark,
   );
 
   final rounded16 = RoundedRectangleBorder(borderRadius: BorderRadius.circular(16));
@@ -54,24 +67,26 @@ ThemeData buildAppTheme() {
     useMaterial3: true,
     colorScheme: scheme,
     fontFamily: _font,
-    scaffoldBackgroundColor: AppColors.cream,
+    scaffoldBackgroundColor: AppColors.background,
     visualDensity: VisualDensity.standard,
 
+    // White top bar with a dark title, the same on every page.
     appBarTheme: const AppBarTheme(
-      backgroundColor: AppColors.teal,
-      foregroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
+      foregroundColor: AppColors.textDark,
+      surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: true,
       titleTextStyle: titleStyle,
-      iconTheme: IconThemeData(color: Colors.white),
-      actionsIconTheme: IconThemeData(color: Colors.white),
+      iconTheme: IconThemeData(color: AppColors.textDark),
+      actionsIconTheme: IconThemeData(color: AppColors.textDark),
     ),
 
     cardTheme: CardThemeData(
       color: Colors.white,
       elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kCardRadius)),
     ),
 
     dialogTheme: DialogThemeData(
@@ -105,7 +120,7 @@ ThemeData buildAppTheme() {
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: AppColors.tealDark,
-      actionTextColor: const Color(0xFFFFE2B8),
+      actionTextColor: const Color(0xFFA8EDE4),
       contentTextStyle: const TextStyle(
         fontFamily: _font,
         fontSize: 14,
@@ -118,7 +133,7 @@ ThemeData buildAppTheme() {
 
     progressIndicatorTheme: const ProgressIndicatorThemeData(
       color: AppColors.teal,
-      linearTrackColor: Color(0x1F336B79),
+      linearTrackColor: AppColors.primaryLight,
       circularTrackColor: Colors.transparent,
     ),
 
@@ -175,7 +190,7 @@ ThemeData buildAppTheme() {
 
     textSelectionTheme: const TextSelectionThemeData(
       cursorColor: AppColors.teal,
-      selectionColor: Color(0x40336B79),
+      selectionColor: Color(0x4016968A),
       selectionHandleColor: AppColors.teal,
     ),
 
@@ -211,11 +226,11 @@ ThemeData buildAppTheme() {
     sliderTheme: const SliderThemeData(
       activeTrackColor: AppColors.teal,
       thumbColor: AppColors.teal,
-      inactiveTrackColor: Color(0x33336B79),
+      inactiveTrackColor: Color(0x3316968A),
     ),
 
     listTileTheme: const ListTileThemeData(
-      iconColor: AppColors.brown,
+      iconColor: AppColors.primary,
       titleTextStyle: TextStyle(
         fontFamily: _font,
         fontSize: 16,

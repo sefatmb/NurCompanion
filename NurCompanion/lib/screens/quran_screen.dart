@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
+import '../widgets/nur_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../db/quran_database.dart';
@@ -12,11 +14,11 @@ import '../widgets/arabic_text.dart';
 import '../widgets/arabic_font_picker.dart';
 
 // Same palette as the other screens
-const Color _teal = Color(0xFF336B79);
-const Color _cream = Color(0xFFF7F4EB);
-const Color _textDark = Color(0xFF1F1F1F);
-const Color _textSoft = Color(0xFF3A3A3A);
-const Color _brown = Color(0xFFA57D5C);
+const Color _teal = Color(0xFF16968A);
+const Color _cream = Color(0xFFF4F8F7);
+const Color _textDark = Color(0xFF1E2A29);
+const Color _textSoft = Color(0xFF3D4A49);
+const Color _brown = Color(0xFF16968A);
 
 const TextStyle _titleStyle = TextStyle(
   fontSize: 16,
@@ -51,8 +53,6 @@ const _AppIcon _reciterIcon = _AppIcon(Icons.record_voice_over_outlined);
 const _AppIcon _fontIcon = _AppIcon(Icons.text_fields, svg: 'assets/icons/font.svg');
 const _AppIcon _bookmarksIcon = _AppIcon(Icons.bookmarks_outlined);
 const _AppIcon _continueIcon = _AppIcon(Icons.menu_book);
-const _AppIcon _arrowIcon =
-    _AppIcon(Icons.chevron_right, svg: 'assets/icons/front.svg');
 const _AppIcon _searchIcon = _AppIcon(Icons.search, svg: 'assets/icons/search.svg');
 
 /// Draws the svg if the icon has one, otherwise the Material fallback.
@@ -159,18 +159,12 @@ class _QuranScreenState extends State<QuranScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 15,
-            offset: const Offset(0, 5),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(kCardRadius),
+        boxShadow: kCardShadow,
       ),
       child: Material(
         color: color,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(kCardRadius),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -190,14 +184,8 @@ class _QuranScreenState extends State<QuranScreen> {
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 15,
-              offset: const Offset(0, 5),
-            ),
-          ],
+          borderRadius: BorderRadius.circular(kCardRadius),
+          boxShadow: kCardShadow,
         ),
         child: TextField(
           cursorColor: _teal,
@@ -235,24 +223,7 @@ class _QuranScreenState extends State<QuranScreen> {
       onTap: () => _open(s),
       child: Row(
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            alignment: Alignment.center,
-            decoration: const BoxDecoration(
-              color: _cream,
-              shape: BoxShape.circle,
-            ),
-            child: Text(
-              '${s.number}',
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                color: _teal,
-                fontFamily: 'Inter',
-              ),
-            ),
-          ),
+          NurNumberMedallion(s.number, size: 44),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -274,54 +245,88 @@ class _QuranScreenState extends State<QuranScreen> {
     );
   }
 
-  /// "Continue reading" card: teal, so it stands out at the top of the list.
+  /// "Last read" banner: teal with the skyline, like the Home header.
   Widget _buildContinueCard() {
     final surah = _surahs[_lastRead!['surah']! - 1];
     final ayah = _lastRead!['ayah']!;
-    return _card(
-      color: _teal,
-      onTap: () => _open(surah, ayah: ayah),
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.2),
-              shape: BoxShape.circle,
-            ),
-            child: _iconWidget(_continueIcon, size: 24, color: Colors.white),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Continue reading',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                    fontFamily: 'Inter',
+    final radius = BorderRadius.circular(kCardRadius);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      decoration: BoxDecoration(borderRadius: radius, boxShadow: kCardShadow),
+      child: NurHeaderBackground(
+        borderRadius: radius,
+        skylineHeight: 54,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () => _open(surah, ayah: ayah),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 16, 14, 18),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            _iconWidget(_continueIcon, size: 16, color: Colors.white),
+                            const SizedBox(width: 6),
+                            Text(
+                              'Last read',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white.withValues(alpha: 0.85),
+                                fontFamily: 'Inter',
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          surah.nameEnglish,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                            fontFamily: 'Inter',
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Ayah $ayah of ${surah.ayahCount}',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.white.withValues(alpha: 0.85),
+                            fontFamily: 'Inter',
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '${surah.nameEnglish} • Ayah $ayah',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                    fontFamily: 'Inter',
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Text(
+                      'Continue',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: _teal,
+                        fontFamily: 'Inter',
+                      ),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-          _iconWidget(_arrowIcon, size: 24, color: Colors.white),
-        ],
+        ),
       ),
     );
   }
@@ -337,34 +342,32 @@ class _QuranScreenState extends State<QuranScreen> {
       appBar: AppBar(
         title: const Text('Quran'),
         centerTitle: true,
-        backgroundColor: _teal,
-        foregroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
         titleTextStyle: const TextStyle(
-          color: Colors.white,
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
+          color: AppColors.textDark,
+          fontSize: 19,
+          fontWeight: FontWeight.w700,
           fontFamily: 'Inter',
         ),
         leading: IconButton(
-          icon: _iconWidget(_backIcon, size: 24, color: Colors.white),
+          icon: _iconWidget(_backIcon, size: 24, color: AppColors.textDark),
           tooltip: 'Back',
           onPressed: () => Navigator.maybePop(context),
         ),
         actions: [
           IconButton(
-            icon: _iconWidget(_reciterIcon, size: 24, color: Colors.white),
+            icon: _iconWidget(_reciterIcon, size: 24, color: AppColors.textDark),
             tooltip: 'Reciter',
             onPressed: () => showReciterPicker(context),
           ),
           IconButton(
-            icon: _iconWidget(_fontIcon, size: 24, color: Colors.white),
+            icon: _iconWidget(_fontIcon, size: 24, color: AppColors.textDark),
             tooltip: 'Arabic font',
             onPressed: () => showArabicFontPicker(context),
           ),
           IconButton(
-            icon: _iconWidget(_bookmarksIcon, size: 24, color: Colors.white),
+            icon: _iconWidget(_bookmarksIcon, size: 24, color: AppColors.textDark),
             tooltip: 'Bookmarks',
             onPressed: () async {
               await Navigator.push(

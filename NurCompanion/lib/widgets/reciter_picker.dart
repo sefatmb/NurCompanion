@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../services/audio_download_service.dart';
 import '../services/reciter_settings.dart';
 
 // Same palette as the other screens
-const Color _teal = Color(0xFF336B79);
-const Color _cream = Color(0xFFF7F4EB);
-const Color _textDark = Color(0xFF1F1F1F);
+const Color _teal = Color(0xFF16968A);
+const Color _textDark = Color(0xFF1E2A29);
 
 // ===================================================================
 // ICONS
@@ -100,7 +100,7 @@ Future<void> showReciterPicker(BuildContext context) {
                             vertical: 16,
                           ),
                           decoration: BoxDecoration(
-                            color: _cream,
+                            color: AppColors.primaryLight,
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(
                               color: r.folder == selected

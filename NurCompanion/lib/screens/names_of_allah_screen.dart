@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
+import '../widgets/nur_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../widgets/arabic_text.dart';
 import '../widgets/arabic_font_picker.dart';
@@ -6,10 +8,10 @@ import 'collection_guide_screen.dart'
     show GuideReference, guideReferenceChip, collectionsGuidelineFooter;
 
 // Same palette as the other screens
-const Color _teal = Color(0xFF336B79);
-const Color _cream = Color(0xFFF7F4EB);
-const Color _brown = Color(0xFFA57D5C);
-const Color _textDark = Color(0xFF1F1F1F);
+const Color _teal = Color(0xFF16968A);
+const Color _cream = Color(0xFFF4F8F7);
+const Color _brown = Color(0xFF16968A);
+const Color _textDark = Color(0xFF1E2A29);
 
 // ===================================================================
 // ICONS
@@ -137,7 +139,7 @@ class _NamesOfAllahScreenState extends State<NamesOfAllahScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 4),
                         decoration: BoxDecoration(
-                          color: _cream,
+                          color: AppColors.primaryLight,
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
@@ -194,7 +196,7 @@ class _NamesOfAllahScreenState extends State<NamesOfAllahScreen> {
                     Text(
                       name.description,
                       style: const TextStyle(
-                        color: Color(0xFF3A3A3A),
+                        color: Color(0xFF3D4A49),
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                         height: 1.45,
@@ -272,7 +274,7 @@ class _NamesOfAllahScreenState extends State<NamesOfAllahScreen> {
               const Text(
                 'Prophet Muhammad (ﷺ) said:\n\n"Allah has ninety-nine names, one hundred less one; and he who memorizes them all by heart will enter Paradise."\n\nTap any name to read its meaning and explanation, then use Previous and Next to go through them in order.\n\nThe list follows the well-known order narrated by at-Tirmidhi. Scholars note that this listing of the names is a weaker narration than the hadith above.',
                 style: TextStyle(
-                  color: Color(0xFF3A3A3A),
+                  color: Color(0xFF3D4A49),
                   fontWeight: FontWeight.w600,
                   height: 1.4,
                   fontFamily: 'Inter',
@@ -326,29 +328,27 @@ class _NamesOfAllahScreenState extends State<NamesOfAllahScreen> {
       appBar: AppBar(
         title: const Text('Names of Allah'),
         centerTitle: true,
-        backgroundColor: _teal,
-        foregroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
         titleTextStyle: const TextStyle(
-          color: Colors.white,
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
+          color: AppColors.textDark,
+          fontSize: 19,
+          fontWeight: FontWeight.w700,
           fontFamily: 'Inter',
         ),
         leading: IconButton(
-          icon: _iconWidget(_backIcon, size: 24, color: Colors.white),
+          icon: _iconWidget(_backIcon, size: 24, color: AppColors.textDark),
           tooltip: 'Back',
           onPressed: () => Navigator.maybePop(context),
         ),
         actions: [
           IconButton(
-            icon: _iconWidget(_fontIcon, size: 24, color: Colors.white),
+            icon: _iconWidget(_fontIcon, size: 24, color: AppColors.textDark),
             tooltip: 'Arabic font',
             onPressed: () => showArabicFontPicker(context),
           ),
           IconButton(
-            icon: _iconWidget(_infoIcon, size: 24, color: Colors.white),
+            icon: _iconWidget(_infoIcon, size: 24, color: AppColors.textDark),
             tooltip: 'About',
             onPressed: () => _showInfoDialog(context),
           ),
@@ -366,14 +366,8 @@ class _NamesOfAllahScreenState extends State<NamesOfAllahScreen> {
                 child: Container(
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.08),
-                        blurRadius: 15,
-                        offset: const Offset(0, 5),
-                      ),
-                    ],
+                    borderRadius: BorderRadius.circular(kCardRadius),
+                    boxShadow: kCardShadow,
                   ),
                   child: TextField(
                     cursorColor: _teal,
@@ -426,36 +420,13 @@ class _NamesOfAllahScreenState extends State<NamesOfAllahScreen> {
                           ),
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(20),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.08),
-                                blurRadius: 15,
-                                offset: const Offset(0, 5),
-                              ),
-                            ],
+                            borderRadius: BorderRadius.circular(kCardRadius),
+                            boxShadow: kCardShadow,
                           ),
                           child: Row(
                             children: [
                               // Number badge
-                              Container(
-                                width: 40,
-                                height: 40,
-                                decoration: const BoxDecoration(
-                                  color: _teal,
-                                  shape: BoxShape.circle,
-                                ),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  '${item.number}',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 15,
-                                    fontFamily: 'Inter',
-                                  ),
-                                ),
-                              ),
+                              NurNumberMedallion(item.number, size: 44, filled: false),
                               const SizedBox(width: 16),
 
                               // Arabic name
@@ -489,7 +460,7 @@ class _NamesOfAllahScreenState extends State<NamesOfAllahScreen> {
                                       item.meaning,
                                       textAlign: TextAlign.center,
                                       style: const TextStyle(
-                                        color: Color(0xFF6B6B6B),
+                                        color: Color(0xFF6E7C7A),
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.w600,
                                         height: 1.3,

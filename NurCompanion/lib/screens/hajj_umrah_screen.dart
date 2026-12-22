@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
+import '../widgets/nur_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../widgets/arabic_text.dart';
 import '../widgets/arabic_font_picker.dart';
 import 'collection_guide_screen.dart' show collectionsGuidelineFooter;
 
 // Same palette as the other screens
-const Color _teal = Color(0xFF336B79);
-const Color _cream = Color(0xFFF7F4EB);
-const Color _textDark = Color(0xFF1F1F1F);
-const Color _textSoft = Color(0xFF3A3A3A);
+const Color _teal = Color(0xFF16968A);
+const Color _cream = Color(0xFFF4F8F7);
+const Color _textDark = Color(0xFF1E2A29);
+const Color _textSoft = Color(0xFF3D4A49);
 
 const TextStyle _cardTitleStyle = TextStyle(
   fontSize: 18,
@@ -20,15 +22,15 @@ const TextStyle _cardTitleStyle = TextStyle(
 const TextStyle _rowSubtitleStyle = TextStyle(
   fontSize: 13.5,
   fontWeight: FontWeight.w600,
-  color: Color(0xFF6B6B6B),
+  color: Color(0xFF6E7C7A),
   height: 1.35,
   fontFamily: 'Inter',
 );
 
 const TextStyle _groupHeadingStyle = TextStyle(
-  fontSize: 16,
-  fontWeight: FontWeight.bold,
-  color: _teal,
+  fontSize: 17,
+  fontWeight: FontWeight.w700,
+  color: Color(0xFF1E2A29),
   fontFamily: 'Inter',
 );
 
@@ -93,24 +95,22 @@ PreferredSizeWidget _appBar(BuildContext context, String title) {
   return AppBar(
     title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
     centerTitle: true,
-    backgroundColor: _teal,
-    foregroundColor: Colors.white,
     elevation: 0,
     scrolledUnderElevation: 0,
     titleTextStyle: const TextStyle(
-      color: Colors.white,
-      fontSize: 20,
-      fontWeight: FontWeight.w600,
+      color: AppColors.textDark,
+      fontSize: 19,
+      fontWeight: FontWeight.w700,
       fontFamily: 'Inter',
     ),
     leading: IconButton(
-      icon: _iconWidget(_backIcon, size: 24, color: Colors.white),
+      icon: _iconWidget(_backIcon, size: 24, color: AppColors.textDark),
       tooltip: 'Back',
       onPressed: () => Navigator.maybePop(context),
     ),
     actions: [
           IconButton(
-            icon: _iconWidget(_fontIcon, size: 24, color: Colors.white),
+            icon: _iconWidget(_fontIcon, size: 24, color: AppColors.textDark),
             tooltip: 'Arabic font',
             onPressed: () => showArabicFontPicker(context),
           ),
@@ -121,13 +121,7 @@ PreferredSizeWidget _appBar(BuildContext context, String title) {
 BoxDecoration _cardDecoration(double radius) {
   return BoxDecoration(
     borderRadius: BorderRadius.circular(radius),
-    boxShadow: [
-      BoxShadow(
-        color: Colors.black.withValues(alpha: 0.08),
-        blurRadius: 15,
-        offset: const Offset(0, 5),
-      ),
-    ],
+    boxShadow: kCardShadow,
   );
 }
 
@@ -189,7 +183,7 @@ class HajjUmrahScreen extends StatelessWidget {
       subtitle: 'Meaning, types and differences',
       imageUrl: 'assets/images/hajj_01.jpg',
       fallbackIcon: Icons.mosque,
-      bannerGradient: [Color(0xFF1D2B3A), Color(0xFF0F171E)],
+      bannerGradient: [Color(0xFF1BA898), Color(0xFF0E7268)],
       sections: [
         HajjGuideSection(
           headerTitle: 'Meaning of Hajj',
@@ -264,7 +258,7 @@ class HajjUmrahScreen extends StatelessWidget {
       subtitle: "4 steps, from Ihram to Tawaf and Sa'i",
       imageUrl: 'assets/images/hajj_02.jpg',
       fallbackIcon: Icons.explore,
-      bannerGradient: [Color(0xFF2C3E50), Color(0xFF1A252F)],
+      bannerGradient: [Color(0xFF1BA898), Color(0xFF0E7268)],
       sections: [
         HajjGuideSection(
           headerTitle: '1 - Ihram',
@@ -397,7 +391,7 @@ class HajjUmrahScreen extends StatelessWidget {
       subtitle: '11 steps, from Ihram to the farewell Tawaf',
       imageUrl: 'assets/images/hajj_03.jpg',
       fallbackIcon: Icons.account_balance,
-      bannerGradient: [Color(0xFF1B3B2B), Color(0xFF0D1F16)],
+      bannerGradient: [Color(0xFF1BA898), Color(0xFF0E7268)],
       sections: [
         HajjGuideSection(
           headerTitle: '1 - Ihram',
@@ -635,7 +629,7 @@ class HajjUmrahScreen extends StatelessWidget {
       subtitle: 'For men and women',
       imageUrl: 'assets/images/hajj_04.jpg',
       fallbackIcon: Icons.checkroom,
-      bannerGradient: [Color(0xFF34495E), Color(0xFF1C2833)],
+      bannerGradient: [Color(0xFF1BA898), Color(0xFF0E7268)],
       sections: [
         HajjGuideSection(
           headerTitle: 'Ihram for Men',
@@ -698,7 +692,7 @@ class HajjUmrahScreen extends StatelessWidget {
       subtitle: '10 things to pack for the journey',
       imageUrl: 'assets/images/hajj_05.jpg',
       fallbackIcon: Icons.backpack,
-      bannerGradient: [Color(0xFF3E2723), Color(0xFF1B0F0D)],
+      bannerGradient: [Color(0xFF1BA898), Color(0xFF0E7268)],
       introText:
       'Top 10 Items You Should Get For Hajj & Umrah\nAs a traveller going for Hajj or Umrah, it is important to ensure that you are well prepared for the journey so you will be able to fully focus on the important things during your pilgrimage.\nHajj and Umrah journeys can be challenging and require a lot of vigilance and patience, especially for first time travellers as thousands of people from all over the world come together in the same place.\nHere is a list of 10 recommended items that may ease your pilgrimage and help you make the best of your spiritual journey in shaa Allah.',
       sections: [
@@ -793,10 +787,10 @@ class HajjUmrahScreen extends StatelessWidget {
   Widget _featuredCard(BuildContext context, HajjGuideTopic topic) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
     return Container(
-      decoration: _cardDecoration(24),
+      decoration: _cardDecoration(kCardRadius),
       child: Material(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(kCardRadius),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => _openTopic(context, topic),
@@ -926,7 +920,7 @@ class HajjUmrahScreen extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 700),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
             children: [
               _featuredCard(context, _topics[0]),
               _groupHeading('Step-by-step guides'),
@@ -960,15 +954,15 @@ class HajjUmrahDetailScreen extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 700),
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 36),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 36),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Top rounded banner image
                 Container(
-                  decoration: _cardDecoration(24),
+                  decoration: _cardDecoration(kCardRadius),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(kCardRadius),
                     child: SizedBox(
                       height: 190,
                       child: Image.asset(

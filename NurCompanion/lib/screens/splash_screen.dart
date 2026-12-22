@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../theme/app_theme.dart' show kAppName;
-
-// Same teal as the rest of the app
-const Color _teal = Color(0xFF336B79);
+import '../widgets/nur_ui.dart';
 
 /// Shown right after the app opens: teal background with the app name.
 /// It can run startup work ([onStart]) while it is on screen, then fades
@@ -65,8 +63,10 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _teal,
-      body: Center(
+      body: NurHeaderBackground(
+        showMoon: true,
+        skylineHeight: MediaQuery.sizeOf(context).height * 0.22,
+        child: Center(
         // Fades and rises in gently while the app starts.
         child: TweenAnimationBuilder<double>(
           tween: Tween(begin: 0, end: 1),
@@ -117,6 +117,7 @@ class _SplashScreenState extends State<SplashScreen> {
               ),
             ],
           ),
+        ),
         ),
       ),
     );

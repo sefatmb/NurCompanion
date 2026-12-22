@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../theme/app_theme.dart';
 import '../screens/collections_screen.dart';
 import '../screens/quran_screen.dart';
 import '../screens/discover_screen.dart';
 import '../screens/settings_screen.dart';
 
-const Color _teal = Color(0xFF336B79);
+const Color _teal = AppColors.primary;
 
 // Tab icons and labels, in order. Change an svg path here to change it everywhere.
 const List<(String, String)> _tabs = [
@@ -111,7 +112,7 @@ class AppBottomNav extends StatelessWidget {
   final int currentIndex;
 
   // Inactive tabs: the same muted grey for icon and label.
-  static const Color _inactive = Color(0xFF7A7A7A);
+  static const Color _inactive = AppColors.textMuted;
 
   @override
   Widget build(BuildContext context) {
@@ -144,15 +145,28 @@ class AppBottomNav extends StatelessWidget {
       items: [
         for (final tab in _tabs)
           BottomNavigationBarItem(
-            icon: SvgPicture.asset(
-              tab.$1,
-              width: 24,
-              colorFilter: const ColorFilter.mode(_inactive, BlendMode.srcIn),
+            // Same padding as the active pill, so icons don't jump.
+            icon: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
+              child: SvgPicture.asset(
+                tab.$1,
+                width: 24,
+                height: 24,
+                colorFilter: const ColorFilter.mode(_inactive, BlendMode.srcIn),
+              ),
             ),
-            activeIcon: SvgPicture.asset(
-              tab.$1,
-              width: 24,
-              colorFilter: const ColorFilter.mode(_teal, BlendMode.srcIn),
+            activeIcon: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
+              decoration: BoxDecoration(
+                color: AppColors.primaryLight,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: SvgPicture.asset(
+                tab.$1,
+                width: 24,
+                height: 24,
+                colorFilter: const ColorFilter.mode(_teal, BlendMode.srcIn),
+              ),
             ),
             label: tab.$2,
           ),

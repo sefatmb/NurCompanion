@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
+
+import '../theme/app_theme.dart';
+import '../widgets/nur_ui.dart';
+
 import 'package:flutter_svg/flutter_svg.dart';
+
 import 'duas_screen.dart';
 
 // Same palette as the other screens
-const Color _teal = Color(0xFF336B79);
-const Color _cream = Color(0xFFF7F4EB);
-const Color _textDark = Color(0xFF1F1F1F);
+const Color _teal = Color(0xFF16968A);
+const Color _cream = Color(0xFFF4F8F7);
+const Color _textDark = Color(0xFF1E2A29);
 
 const TextStyle _headingStyle = TextStyle(
-  fontSize: 16,
-  fontWeight: FontWeight.bold,
-  color: _teal,
+  fontSize: 17,
+  fontWeight: FontWeight.w700,
+  color: Color(0xFF1E2A29),
   fontFamily: 'Inter',
 );
 
@@ -34,13 +39,21 @@ class _AppIcon {
   final String? svg;
 }
 
-const _AppIcon _backIcon =
-    _AppIcon(Icons.arrow_back, svg: 'assets/icons/back.svg');
-const _AppIcon _arrowIcon =
-    _AppIcon(Icons.chevron_right, svg: 'assets/icons/front.svg');
+const _AppIcon _backIcon = _AppIcon(
+  Icons.arrow_back,
+  svg: 'assets/icons/back.svg',
+);
+const _AppIcon _arrowIcon = _AppIcon(
+  Icons.chevron_right,
+  svg: 'assets/icons/front.svg',
+);
 
 /// Draws the svg if the icon has one, otherwise the Material fallback.
-Widget _iconWidget(_AppIcon icon, {required double size, required Color color}) {
+Widget _iconWidget(
+  _AppIcon icon, {
+  required double size,
+  required Color color,
+}) {
   final svg = icon.svg;
   if (svg == null) {
     return Icon(icon.fallback, size: size, color: color);
@@ -66,13 +79,7 @@ class _DuaItem {
   final String category;
 }
 
-const List<String> _sections = [
-  'Daily Routine',
-  'Masjid & Worship',
-  'Food & Drink',
-  'Weather & Travel',
-  'Health & Protection',
-];
+const List<String> _sections = duaSections;
 
 const List<_DuaItem> _duaItems = [
   _DuaItem('1', 'Dua during thunder', 'Weather & Travel'),
@@ -104,7 +111,54 @@ const List<_DuaItem> _duaItems = [
   _DuaItem('27', 'Dua for protection from illness', 'Health & Protection'),
   _DuaItem('28', 'Dua during a windstorm', 'Weather & Travel'),
   _DuaItem('29', 'Dua for someone who does good to you', 'Daily Routine'),
-  _DuaItem('30', 'Dua for goodness in this world & Hereafter', 'Masjid & Worship'),
+  _DuaItem(
+    '30',
+    'Dua for goodness in this world & Hereafter',
+    'Masjid & Worship',
+  ),
+  _DuaItem('31', 'Dua after making wudu', 'Masjid & Worship'),
+  _DuaItem(
+    '32',
+    'The best way to ask forgiveness (Sayyid al-Istighfar)',
+    'Forgiveness & Remembrance',
+  ),
+  _DuaItem(
+    '33',
+    'Asking Allah to forgive and accept repentance',
+    'Forgiveness & Remembrance',
+  ),
+  _DuaItem(
+    '34',
+    'Asking Allah for pardon (Laylatul Qadr)',
+    'Forgiveness & Remembrance',
+  ),
+  _DuaItem('35', 'Dua when angry', 'Forgiveness & Remembrance'),
+  _DuaItem('36', 'When something pleases you', 'Forgiveness & Remembrance'),
+  _DuaItem('37', 'Dua for a firm heart in faith', 'Masjid & Worship'),
+  _DuaItem('38', 'Dua upon seeing the new moon', 'Weather & Travel'),
+  _DuaItem(
+    '39',
+    'For protection from all harm (say 3 times)',
+    'Health & Protection',
+  ),
+  _DuaItem('40', 'When feeling pain in the body', 'Health & Protection'),
+  _DuaItem(
+    '41',
+    'Asking for wellbeing in this life and the next',
+    'Health & Protection',
+  ),
+  _DuaItem('42', 'When afraid or under pressure', 'Health & Protection'),
+  _DuaItem('43', 'Dua for relief from debt', 'Health & Protection'),
+  _DuaItem('44', 'Dua for patience and steadfastness', 'Health & Protection'),
+  _DuaItem('45', 'Dua for spouse and children', 'Family & Others'),
+  _DuaItem('46', 'Congratulating a newly married person', 'Family & Others'),
+  _DuaItem('47', 'When visiting the graves', 'Family & Others'),
+  _DuaItem('48', 'Dua for someone who has died', 'Family & Others'),
+  _DuaItem(
+    '50',
+    'Upon hearing good news or blessings',
+    'Forgiveness & Remembrance',
+  ),
 ];
 
 class DuasListScreen extends StatelessWidget {
@@ -113,9 +167,7 @@ class DuasListScreen extends StatelessWidget {
   void _openDua(BuildContext context, _DuaItem item) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => DuaScreen(initialDuaId: item.id),
-      ),
+      MaterialPageRoute(builder: (_) => DuaScreen(initialDuaId: item.id)),
     );
   }
 
@@ -125,13 +177,7 @@ class DuasListScreen extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        boxShadow: kCardShadow,
       ),
       child: Material(
         color: Colors.white,
@@ -161,18 +207,16 @@ class DuasListScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Duas'),
         centerTitle: true,
-        backgroundColor: _teal,
-        foregroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
         titleTextStyle: const TextStyle(
-          color: Colors.white,
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
+          color: AppColors.textDark,
+          fontSize: 19,
+          fontWeight: FontWeight.w700,
           fontFamily: 'Inter',
         ),
         leading: IconButton(
-          icon: _iconWidget(_backIcon, size: 24, color: Colors.white),
+          icon: _iconWidget(_backIcon, size: 24, color: AppColors.textDark),
           tooltip: 'Back',
           onPressed: () => Navigator.maybePop(context),
         ),
@@ -189,7 +233,9 @@ class DuasListScreen extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(4, 16, 4, 10),
                   child: Text(section, style: _headingStyle),
                 ),
-                for (final item in _duaItems.where((d) => d.category == section))
+                for (final item in _duaItems.where(
+                  (d) => d.category == section,
+                ))
                   _duaRow(context, item),
               ],
             ],

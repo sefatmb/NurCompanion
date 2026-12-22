@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
+import '../widgets/nur_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,11 +11,11 @@ import '../db/tasbeeh_queries.dart';
 import '../models/tasbeeh_counter.dart';
 
 // Same palette as the other screens
-const Color _teal = Color(0xFF336B79);
-const Color _cream = Color(0xFFF7F4EB);
-const Color _brown = Color(0xFFA57D5C);
+const Color _teal = Color(0xFF16968A);
+const Color _cream = Color(0xFFF4F8F7);
+const Color _brown = Color(0xFF16968A);
 const Color _green = Color(0xFF3E8E5B);
-const Color _textDark = Color(0xFF1F1F1F);
+const Color _textDark = Color(0xFF1E2A29);
 
 // ===================================================================
 // ICONS
@@ -148,7 +150,7 @@ class _TasbeehScreenState extends State<TasbeehScreen> {
                 color: _teal, fontWeight: FontWeight.bold, fontFamily: 'Inter')),
         content: Text(message,
             style: const TextStyle(
-                color: Color(0xFF3A3A3A),
+                color: Color(0xFF3D4A49),
                 fontWeight: FontWeight.w600,
                 height: 1.4,
                 fontFamily: 'Inter')),
@@ -398,13 +400,14 @@ class _TasbeehScreenState extends State<TasbeehScreen> {
                         height: size - 36,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: justFinished ? _green : _teal,
+                          color: justFinished ? _green : null,
+                          gradient: justFinished ? null : kHeaderGradient,
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.15),
-                              blurRadius: 16,
-                              offset: const Offset(0, 6),
+                              color: AppColors.primaryDark.withValues(alpha: 0.3),
+                              blurRadius: 18,
+                              offset: const Offset(0, 8),
                             ),
                           ],
                         ),
@@ -443,7 +446,7 @@ class _TasbeehScreenState extends State<TasbeehScreen> {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF7A7A7A),
+                color: Color(0xFF7E8C8A),
                 fontFamily: 'Inter',
               ),
             ),
@@ -461,30 +464,28 @@ class _TasbeehScreenState extends State<TasbeehScreen> {
       appBar: AppBar(
         title: const Text('Tasbeeh'),
         centerTitle: true,
-        backgroundColor: _teal,
-        foregroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
         titleTextStyle: const TextStyle(
-          color: Colors.white,
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
+          color: AppColors.textDark,
+          fontSize: 19,
+          fontWeight: FontWeight.w700,
           fontFamily: 'Inter',
         ),
         leading: IconButton(
-          icon: _iconWidget(_backIcon, size: 24, color: Colors.white),
+          icon: _iconWidget(_backIcon, size: 24, color: AppColors.textDark),
           tooltip: 'Back',
           onPressed: () => Navigator.maybePop(context),
         ),
         actions: [
           if (c != null) ...[
             IconButton(
-              icon: _iconWidget(_resetIcon, size: 24, color: Colors.white),
+              icon: _iconWidget(_resetIcon, size: 24, color: AppColors.textDark),
               tooltip: 'Reset counter',
               onPressed: _reset,
             ),
             IconButton(
-              icon: _iconWidget(_deleteIcon, size: 24, color: Colors.white),
+              icon: _iconWidget(_deleteIcon, size: 24, color: AppColors.textDark),
               tooltip: 'Delete counter',
               onPressed: _delete,
             ),

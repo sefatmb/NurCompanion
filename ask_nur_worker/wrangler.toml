@@ -1,0 +1,14 @@
+name = "ask-nur"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Gemini models (free tier) that turn questions into search words and write the answer.
+# Tried in this order: when one is busy or slow, the next is used.
+GEMINI_MODELS = "gemini-3.8-flash,gemini-3.5-flash,gemini-3.1-flash-lite"
+# Online Quran and hadith database that is searched (/quran/search, /hadith/search).
+UMMAH_API = "https://ummahapi.com/api"
+
+# The Gemini API key is a secret, never stored here:
+#   npx wrangler secret put GEMINI_API_KEY      (for the deployed server)
+#   .dev.vars file with GEMINI_API_KEY=...      (for local testing; not shared)

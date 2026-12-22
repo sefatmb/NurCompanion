@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
+import '../widgets/nur_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
@@ -18,16 +20,16 @@ import 'reader_screen.dart';
 import 'tasbeeh_screen.dart';
 
 // Same palette as the other screens
-const Color _teal = Color(0xFF336B79);
-const Color _cream = Color(0xFFF7F4EB);
-const Color _brown = Color(0xFFA57D5C);
-const Color _textDark = Color(0xFF1F1F1F);
-const Color _textSoft = Color(0xFF3A3A3A);
+const Color _teal = Color(0xFF16968A);
+const Color _cream = Color(0xFFF4F8F7);
+const Color _brown = Color(0xFF16968A);
+const Color _textDark = Color(0xFF1E2A29);
+const Color _textSoft = Color(0xFF3D4A49);
 
 const TextStyle _headingStyle = TextStyle(
-  fontSize: 16,
-  fontWeight: FontWeight.bold,
-  color: _teal,
+  fontSize: 17,
+  fontWeight: FontWeight.w700,
+  color: Color(0xFF1E2A29),
   fontFamily: 'Inter',
 );
 
@@ -158,14 +160,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
 
   BoxDecoration _cardDecoration({Color color = Colors.white}) => BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 15,
-            offset: const Offset(0, 5),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(kCardRadius),
+        boxShadow: kCardShadow,
       );
 
   /// White card with a small label at the top; tappable if [onTap] is set.
@@ -182,7 +178,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
       decoration: _cardDecoration(),
       child: Material(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(kCardRadius),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -198,8 +194,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                       height: 32,
                       alignment: Alignment.center,
                       decoration: const BoxDecoration(
-                        color: _cream,
-                        shape: BoxShape.circle,
+                        color: AppColors.primaryLight,
+                        borderRadius: BorderRadius.all(Radius.circular(14)),
                       ),
                       child: _iconWidget(icon, size: 18, color: _brown),
                     ),
@@ -221,7 +217,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF7A7A7A),
+                          color: Color(0xFF7E8C8A),
                           fontFamily: 'Inter',
                         ),
                       ),
@@ -276,8 +272,11 @@ class _DiscoverScreenState extends State<DiscoverScreen>
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
-      padding: const EdgeInsets.all(20),
-      decoration: _cardDecoration(color: _teal),
+      decoration: _cardDecoration(),
+      child: NurHeaderBackground(
+      borderRadius: BorderRadius.circular(kCardRadius),
+      skylineHeight: 56,
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 30),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -424,6 +423,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
           ),
         ],
       ),
+      ),
     );
   }
 
@@ -434,7 +434,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
       decoration: _cardDecoration(),
       child: Material(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(kCardRadius),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => _push(const TasbeehScreen()),
@@ -447,8 +447,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                   height: 48,
                   alignment: Alignment.center,
                   decoration: const BoxDecoration(
-                    color: _cream,
-                    shape: BoxShape.circle,
+                    color: AppColors.primaryLight,
+                    borderRadius: BorderRadius.all(Radius.circular(14)),
                   ),
                   child: _iconWidget(_tasbeehIcon, size: 26, color: _brown),
                 ),
@@ -472,7 +472,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                         style: TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF6B6B6B),
+                          color: Color(0xFF6E7C7A),
                           fontFamily: 'Inter',
                         ),
                       ),
@@ -565,7 +565,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
           style: const TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF7A7A7A),
+            color: Color(0xFF7E8C8A),
             fontFamily: 'Inter',
           ),
         ),
@@ -672,18 +672,16 @@ class _DiscoverScreenState extends State<DiscoverScreen>
       appBar: AppBar(
         title: const Text('Discover'),
         centerTitle: true,
-        backgroundColor: _teal,
-        foregroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
         titleTextStyle: const TextStyle(
-          color: Colors.white,
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
+          color: AppColors.textDark,
+          fontSize: 19,
+          fontWeight: FontWeight.w700,
           fontFamily: 'Inter',
         ),
         leading: IconButton(
-          icon: _iconWidget(_backIcon, size: 24, color: Colors.white),
+          icon: _iconWidget(_backIcon, size: 24, color: AppColors.textDark),
           tooltip: 'Back',
           onPressed: () => Navigator.maybePop(context),
         ),
@@ -695,7 +693,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 700),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               children: [
                 _islamicDateCard(),
                 _tasbeehCard(),

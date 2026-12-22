@@ -5,8 +5,8 @@ import '../notifications/alert_scheduler.dart';
 import '../services/prayer_settings.dart';
 
 // Same palette as the other screens
-const Color _teal = Color(0xFF336B79);
-const Color _textDark = Color(0xFF1F1F1F);
+const Color _teal = Color(0xFF16968A);
+const Color _textDark = Color(0xFF1E2A29);
 
 const TextStyle _titleStyle = TextStyle(
   fontSize: 16,

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
+import '../widgets/nur_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
 import '../services/location_service.dart';
@@ -12,10 +14,10 @@ import '../notifications/alert_type_settings.dart';
 import '../widgets/prayer_settings_sheet.dart';
 
 // Same palette as the other screens
-const Color _teal = Color(0xFF336B79);
-const Color _cream = Color(0xFFF7F4EB);
-const Color _brown = Color(0xFFA57D5C);
-const Color _textDark = Color(0xFF1F1F1F);
+const Color _teal = Color(0xFF16968A);
+const Color _cream = Color(0xFFF4F8F7);
+const Color _brown = Color(0xFF16968A);
+const Color _textDark = Color(0xFF1E2A29);
 
 const TextStyle _titleStyle = TextStyle(
   fontSize: 16,
@@ -32,9 +34,9 @@ const TextStyle _timeStyle = TextStyle(
 );
 
 const TextStyle _headingStyle = TextStyle(
-  fontSize: 16,
-  fontWeight: FontWeight.bold,
-  color: _teal,
+  fontSize: 17,
+  fontWeight: FontWeight.w700,
+  color: Color(0xFF1E2A29),
   fontFamily: 'Inter',
 );
 
@@ -255,14 +257,8 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
           padding ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 15,
-            offset: const Offset(0, 5),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(kCardRadius),
+        boxShadow: kCardShadow,
       ),
       child: child,
     );
@@ -274,7 +270,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
       width: 40,
       height: 40,
       alignment: Alignment.center,
-      decoration: const BoxDecoration(color: _cream, shape: BoxShape.circle),
+      decoration: const BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.all(Radius.circular(14))),
       child: _iconWidget(icon, size: 22, color: _brown),
     );
   }
@@ -284,18 +280,14 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 20),
-      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: _teal,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.10),
-            blurRadius: 15,
-            offset: const Offset(0, 5),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(kCardRadius),
+        boxShadow: kCardShadow,
       ),
+      child: NurHeaderBackground(
+      borderRadius: BorderRadius.circular(kCardRadius),
+      skylineHeight: 56,
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 30),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -346,6 +338,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
             ),
           ),
         ],
+      ),
       ),
     );
   }
@@ -487,29 +480,27 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
       appBar: AppBar(
         title: const Text('Prayer Times'),
         centerTitle: true,
-        backgroundColor: _teal,
-        foregroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
         titleTextStyle: const TextStyle(
-          color: Colors.white,
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
+          color: AppColors.textDark,
+          fontSize: 19,
+          fontWeight: FontWeight.w700,
           fontFamily: 'Inter',
         ),
         leading: IconButton(
-          icon: _iconWidget(_backIcon, size: 24, color: Colors.white),
+          icon: _iconWidget(_backIcon, size: 24, color: AppColors.textDark),
           tooltip: 'Back',
           onPressed: () => Navigator.maybePop(context),
         ),
         actions: [
           IconButton(
-            icon: _iconWidget(_alarmIcon, size: 24, color: Colors.white),
+            icon: _iconWidget(_alarmIcon, size: 24, color: AppColors.textDark),
             tooltip: 'Alarms',
             onPressed: _openAlarms,
           ),
           IconButton(
-            icon: _iconWidget(_settingsIcon, size: 24, color: Colors.white),
+            icon: _iconWidget(_settingsIcon, size: 24, color: AppColors.textDark),
             tooltip: 'Calculation settings',
             onPressed: _openSettings,
           ),
@@ -524,7 +515,7 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 700),
                     child: ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                       children: [
                         if (_usingDefault) _buildLocationBanner(),
                         _buildHeader(),
